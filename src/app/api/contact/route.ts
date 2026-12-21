@@ -5,12 +5,9 @@ import {
   ContactRateLimiter,
   LIMITS,
   buildContactEmail,
-  buildDemoRequestEmail,
   clientIp,
-  isDemoRequest,
   isSameOrigin,
   parseContact,
-  parseDemoRequest,
 } from '@/lib/contact';
 
 // Garante que estamos no runtime Node.js (necessário para Nodemailer)
@@ -70,9 +67,7 @@ export async function POST(request: Request) {
       return NextResponse.json(INVALID, { status: 400 });
     }
 
-    // Solicitações comerciais do Django Wealth usam o mesmo transporte e as mesmas proteções.
-    const demo = isDemoRequest(body);
-    const parsed = demo ? parseDemoRequest(body) : parseContact(body);
+    const parsed = parseContact(body);
     if (!parsed.ok) {
       if (parsed.reason === 'spam') {
         console.warn('[contact] dropped: honeypot');
@@ -95,8 +90,7 @@ export async function POST(request: Request) {
       .map((addr) => addr.trim())
       .filter(Boolean);
 
-    const { subject, text, html } =
-      'company' in parsed.value ? buildDemoRequestEmail(parsed.value) : buildContactEmail(parsed.value);
+    const { subject, text, html } = buildContactEmail(parsed.value);
 
     await transporter.sendMail({
       from: `"Django Technologies" <${user}>`,
@@ -107,7 +101,7 @@ export async function POST(request: Request) {
       html,
     });
 
-    console.info(demo ? '[contact] demo request sent' : '[contact] message sent');
+    console.info('[contact] message sent');
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('[contact] failed to process request', {

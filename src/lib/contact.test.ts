@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ContactRateLimiter,
-  DEMO_KIND,
-  INSTITUTION_TYPES,
   buildContactEmail,
-  buildDemoRequestEmail,
-  formatBrazilianPhone,
-  isDemoRequest,
-  isValidBrazilianPhone,
-  parseDemoRequest,
   clientIp,
   escapeHtml,
   isSameOrigin,
@@ -109,111 +102,5 @@ describe('clientIp', () => {
   });
   it('falls back to unknown', () => {
     expect(clientIp(new Headers())).toBe('unknown');
-  });
-});
-
-describe('Django Wealth demo request helpers', () => {
-  const demo = {
-    kind: DEMO_KIND,
-    name: ' Ana  Souza ',
-    email: 'ana@escritorio.com.br',
-    phone: '+55 (31) 3456-7890',
-    company: 'Alfa Capital',
-    institution: 'Gestora de recursos',
-  };
-
-  it('normalizes a valid request', () => {
-    expect(parseDemoRequest(demo)).toEqual({
-      ok: true,
-      value: {
-        name: 'Ana Souza',
-        email: 'ana@escritorio.com.br',
-        phone: '(31) 3456-7890',
-        company: 'Alfa Capital',
-        institution: 'Gestora de recursos',
-      },
-    });
-  });
-
-  it('requires the five fields and accepts no others as required', () => {
-    for (const key of ['name', 'email', 'phone', 'company', 'institution'] as const)
-      expect(parseDemoRequest({ ...demo, [key]: '' }).ok).toBe(false);
-    expect(INSTITUTION_TYPES).toHaveLength(7);
-  });
-
-  it.each([
-    ['(31) 99876-5432', true],
-    ['31 3456-7890', true],
-    ['+55 11 91234-5678', true],
-    ['5511912345678', true],
-    ['(31) 89876-5432', false], // 11 dígitos sem o 9
-    ['(31) 9876-5432', false], // fixo não começa com 9
-    ['(01) 3456-7890', false],
-    ['3456-7890', false],
-  ])('validates Brazilian phone %s → %s', (phone, ok) => {
-    expect(isValidBrazilianPhone(phone)).toBe(ok);
-  });
-
-  it.each([
-    ['3', '(3'],
-    ['31', '(31'],
-    ['319', '(31) 9'],
-    ['319987', '(31) 9987'],
-    ['3134567890', '(31) 3456-7890'],
-    ['31998765432', '(31) 99876-5432'],
-    ['3199876543299', '(31) 99876-5432'],
-  ])('formats %s as %s while typing', (input, out) => {
-    expect(formatBrazilianPhone(input)).toBe(out);
-  });
-
-  it('builds the commercial subject and escapes every field', () => {
-    const mail = buildDemoRequestEmail({
-      name: '<script>',
-      email: 'a@b.co',
-      phone: '(31) 99876-5432',
-      company: 'Beta & Cia',
-      institution: 'Outra',
-    });
-    expect(mail.subject).toBe('[Django Wealth] Solicitação de demonstração — Beta & Cia');
-    expect(mail.html).toContain('&lt;script&gt;');
-    expect(mail.html).toContain('Beta &amp; Cia');
-  });
-
-  it('accepts the plan context from the pricing page and validates it', () => {
-    const ok = parseDemoRequest({ ...demo, plan: 'professional', clients: '50' });
-    expect(ok.ok && ok.value.plan).toBe('professional');
-    expect(ok.ok && ok.value.clients).toBe(50);
-    expect(parseDemoRequest({ ...demo, plan: '', clients: '' }).ok).toBe(true);
-    expect(parseDemoRequest({ ...demo, plan: 'professional' }).ok).toBe(true);
-    for (const patch of [
-      { plan: 'enterprise' },
-      { plan: 'professional', clients: '-3' },
-      { plan: 'professional', clients: '2.5' },
-      { plan: 'professional', clients: '0' },
-      { plan: 'professional', clients: '9999999' },
-      { clients: '50' },
-    ])
-      expect(parseDemoRequest({ ...demo, ...patch }).ok, JSON.stringify(patch)).toBe(false);
-  });
-
-  it('adds the plan context to the e-mail without changing the subject', () => {
-    const mail = buildDemoRequestEmail({
-      name: 'Ana Souza',
-      email: 'a@b.co',
-      phone: '(31) 99876-5432',
-      company: 'Alfa',
-      institution: 'Outra',
-      plan: 'intelligence',
-      clients: 1500,
-    });
-    expect(mail.subject).toBe('[Django Wealth] Solicitação de demonstração — Alfa');
-    expect(mail.text).toContain('Plano de interesse: Intelligence');
-    expect(mail.text).toContain('Clientes simulados: 1.500 clientes');
-  });
-
-  it('is only selected when kind matches', () => {
-    expect(isDemoRequest(demo)).toBe(true);
-    expect(isDemoRequest({ ...demo, kind: 'x' })).toBe(false);
-    expect(isDemoRequest(null)).toBe(false);
   });
 });

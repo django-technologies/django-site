@@ -7,13 +7,6 @@ const nextConfig: NextConfig = {
     // 90 é usado nas capturas reais do Django AI (texto pequeno precisa de nitidez).
     qualities: [75, 90],
   },
-  async redirects() {
-    return ["reports", "memorando", "insights", "strategies", "contact"].map((path) => ({
-      source: "/" + path,
-      destination: "/pessoa-fisica/" + path,
-      permanent: false,
-    }));
-  },
   async headers() {
     return [
       {

@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Django Technologies — Tecnologia para o mercado financeiro.';
+export const alt = 'Django AI — by Django Technologies. Inteligência de mercado e pesquisa quantitativa em um só app.';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -64,14 +64,14 @@ export default function OpengraphImage() {
               <div style={{ display: 'flex', flex: 1, height: 22, borderRadius: 6, background: BAR }} />
               <div style={{ display: 'flex', flex: 1, height: 30, borderRadius: 6, background: BAR }} />
             </div>
-            <div style={{ display: 'flex', fontSize: 30, fontWeight: 700 }}>Django Technologies</div>
-            <div style={{ display: 'flex', fontSize: 24, color: 'rgba(5,5,5,0.55)' }}>Django Wealth · Django AI</div>
+            <div style={{ display: 'flex', fontSize: 30, fontWeight: 700 }}>Django AI</div>
+            <div style={{ display: 'flex', fontSize: 24, color: 'rgba(5,5,5,0.55)' }}>by Django Technologies</div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', fontSize: 62, fontWeight: 700, lineHeight: 1.06, letterSpacing: -1.5 }}>
-              <span>Tecnologia para o&nbsp;</span>
-              <span style={{ color: '#3f7a1a' }}>mercado financeiro.</span>
+              <span>Inteligência de mercado e pesquisa quantitativa&nbsp;</span>
+              <span style={{ color: '#3f7a1a' }}>em um só app.</span>
             </div>
             <div style={{ display: 'flex', marginTop: 26, fontSize: 24, color: 'rgba(5,5,5,0.62)' }}>
               Top Ações · Análise por ativo · Notícias · Educacional
