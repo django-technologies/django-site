@@ -4,39 +4,14 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
-import { usePathname } from "next/navigation";
-
-const descriptions: Record<string,string> = {
-  "/pessoa-juridica": "Gestão patrimonial e inteligência de mercado.",
-  "/pessoa-fisica": "Pesquisa quantitativa e análise de ações.",
-};
-
-type MenuItem = { href: string; label: string; product: string };
-
-const solutions: MenuItem[] = [
-  { href: "/pessoa-juridica", label: "Para Pessoa Jurídica", product: "Django Wealth" },
-  { href: "/pessoa-fisica", label: "Para Pessoa Física", product: "Django AI" },
+const NAV = [
+  { href: "/#produto", label: "Produto" },
+  { href: "/#research", label: "Research" },
+  { href: "/#tecnologia", label: "Tecnologia" },
+  { href: "/about", label: "Sobre" },
 ];
 
-// Planos por produto. Django AI entra aqui quando a página de planos dele existir.
-const plans: MenuItem[] = [
-  { href: "/pessoa-juridica/planos", label: "Para Pessoa Jurídica", product: "Django Wealth" },
-];
-
-const planDescriptions: Record<string, string> = {
-  "/pessoa-juridica/planos": "Compare planos e simule a mensalidade.",
-};
-
-const demoHref = "/pessoa-juridica/demonstracao";
-
-const productLinks = [
-  { href: "/pessoa-fisica#produto", label: "Produto", product: "" },
-  { href: "/pessoa-fisica#research", label: "Research", product: "" },
-  { href: "/pessoa-fisica#tecnologia", label: "Tecnologia", product: "" },
-
-];
-
-const DOWNLOAD_HREF = "/pessoa-fisica#download";
+const DOWNLOAD_HREF = "/#download";
 
 function MenuIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -64,61 +39,7 @@ function DownArrow() {
   );
 }
 
-/** Menu suspenso do cabeçalho (Soluções, Planos): mesmo visual e comportamento. */
-function Dropdown({ id, label, items, home, pathname }: { id: string; label: string; items: MenuItem[]; home: boolean; pathname: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const dropdown = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!expanded) return;
-    function dismiss(event: PointerEvent) {
-      if (!dropdown.current?.contains(event.target as Node)) setExpanded(false);
-    }
-    document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
-  }, [expanded]);
-
-  return (
-    <div ref={dropdown} className="relative text-sm font-medium"
-      onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
-      }}
-      onKeyDown={event => {
-        if (event.key === "Escape") {
-          setExpanded(false);
-          dropdown.current?.querySelector("button")?.focus();
-        }
-      }}>
-      <button type="button" aria-expanded={expanded} aria-controls={id}
-        className="flex cursor-pointer items-center gap-2 py-2"
-        onClick={() => setExpanded(!expanded)}>
-        {label}
-        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" className={expanded ? "rotate-180" : ""}>
-          <path d="m2 4 4 4 4-4" stroke="currentColor" fill="none" strokeWidth="1.5" />
-        </svg>
-      </button>
-      <div id={id} inert={!expanded} className={`absolute left-0 top-full mt-2 ${home ? "w-[352px]" : "w-64"} rounded-xl border border-black/10 bg-white p-2 shadow-sm transition duration-200 motion-reduce:transition-none ${expanded ? "opacity-100" : "pointer-events-none -translate-y-1 opacity-0"}`}>
-        {items.map(item => (
-          <Link key={item.href} href={item.href} onClick={() => setExpanded(false)}
-            aria-current={pathname === item.href ? "page" : undefined}
-            className="group relative block rounded-lg px-4 py-3 transition-colors hover:bg-black/[.035] aria-current:bg-green-50">
-            <span className="block text-xs text-black/60">{item.label}</span>
-            <span className="mt-1 block font-display text-lg">{item.product}</span>
-            {home && <>
-              <span className="mt-1 block text-[13px] font-normal text-black/65">{descriptions[item.href] ?? planDescriptions[item.href]}</span>
-              <span aria-hidden="true" className="absolute right-5 top-5 text-lg transition-transform group-hover:translate-x-1 group-hover:text-green-700">→</span>
-            </>}
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function Header() {
-  const pathname = usePathname();
-  const home = pathname === "/";
-  const personal = pathname.startsWith("/pessoa-fisica");
-  const links = [...(personal ? productLinks : []), { href: "/about", label: "Sobre", product: "" }];
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -162,10 +83,10 @@ export default function Header() {
     <>
       <header
         className={[
-          home ? "sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-300" : "sticky top-0 z-50 border-b backdrop-blur-xl transition-[background-color,border-color] duration-300",
+          "sticky top-0 z-50 border-b backdrop-blur-xl transition-[background-color,border-color] duration-300",
           scrolled || open
             ? "border-[color:var(--color-border)] bg-[color:rgb(255_255_255_/_90%)]"
-            : home ? "border-black/[.07] bg-[#fcf9f5]" : "border-transparent bg-[#fcf9f5]",
+            : "border-transparent bg-[color:rgb(247_247_244_/_70%)]",
         ].join(" ")}
       >
         <a
@@ -175,22 +96,20 @@ export default function Header() {
           Pular para o conteúdo
         </a>
 
-        <div className={home ? "mx-auto flex h-16 max-w-[1520px] items-center justify-between gap-3 px-5 md:px-[4%] lg:h-[82px]" : "mx-auto flex h-16 max-w-[1580px] lg:px-[3.5%] items-center justify-between gap-3 px-5 md:px-8 lg:h-[5.5rem]"}>
-          <Link href="/" aria-label="Django Technologies — início" className={home ? "relative -ml-1 block h-9 w-[152px] shrink-0 lg:h-[42px] lg:w-[188px]" : "relative block h-9 w-[9.5rem] shrink-0 lg:h-12 lg:w-[14rem]"}>
+        <div className="mx-auto flex h-16 max-w-screen-xl items-center justify-between gap-6 px-5 md:px-8 lg:h-[4.5rem]">
+          <Link href="/" aria-label="Django Technologies — início" className="relative block h-9 w-[9.5rem] shrink-0 lg:h-10 lg:w-[11rem]">
             <Image
               src="/logo_djangotech_horizontal_transparent.png"
               alt="Django Technologies"
               fill
               priority
-              sizes="224px"
+              sizes="176px"
               className="object-contain object-left"
             />
           </Link>
 
-          <nav aria-label="Principal" className="ml-auto hidden items-center gap-8 lg:mr-6 lg:flex">
-            <Dropdown id="solutions" label="Soluções" items={solutions} home={home} pathname={pathname} />
-            <Dropdown id="plans" label="Planos" items={plans} home={home} pathname={pathname} />
-            {links.map((item) => (
+          <nav aria-label="Principal" className="hidden items-center gap-9 lg:flex">
+            {NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -202,13 +121,13 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
-            {personal ? <Link
+            <Link
               href={DOWNLOAD_HREF}
               className="group hidden h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--brand-black)] px-5 text-[14px] font-medium text-white transition-colors duration-200 hover:bg-[#1d201d] focus-visible:ring-4 focus-visible:ring-[color:var(--focus-ring)] sm:inline-flex"
             >
               Baixar o app
               <DownArrow />
-            </Link> : <Link href={demoHref} className="hidden items-center gap-3 rounded-full bg-black px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-green)] hover:text-black sm:flex">Agendar demonstração <span aria-hidden="true">↗</span></Link>}
+            </Link>
 
             <button
               ref={toggleRef}
@@ -235,31 +154,26 @@ export default function Header() {
           />
           <div className="fixed inset-x-0 top-16 z-[45] max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-[color:var(--color-border)] bg-white shadow-[0_24px_60px_rgba(5,5,5,0.16)]">
             <nav id="mobile-navigation" aria-label="Menu" className="mx-auto flex max-w-screen-xl flex-col px-5 pb-6 pt-2 md:px-8">
-              <p className="pt-4 font-mono text-xs uppercase tracking-widest">Soluções</p>
-              {[...solutions, ...links, ...plans].map((item, index) => (
-                <React.Fragment key={item.href}>
-                {item === plans[0] && <p className="pt-6 font-mono text-xs uppercase tracking-widest">Planos</p>}
+              {NAV.map((item, index) => (
                 <Link
+                  key={item.href}
                   ref={index === 0 ? firstLinkRef : undefined}
                   href={item.href}
                   onClick={() => closeMenu(false)}
                   className="flex items-center justify-between border-b border-[color:var(--color-border)] py-4 font-display text-xl font-medium tracking-[-0.02em] text-[var(--brand-black)]"
                 >
-                  <span>{item.product && <span className="block text-xs text-black/60">{item.label}</span>}{item.product || item.label}
-                    {home && item.product && <span className="mt-1 block font-sans text-[13px] font-normal tracking-normal text-black/65">{descriptions[item.href] ?? planDescriptions[item.href]}</span>}
-                  </span>
+                  {item.label}
                   <span className="text-[color:rgb(5_5_5_/_30%)]" aria-hidden="true">→</span>
                 </Link>
-                </React.Fragment>
               ))}
-              {personal ? <Link
+              <Link
                 href={DOWNLOAD_HREF}
                 onClick={() => closeMenu(false)}
                 className="mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--brand-black)] text-[15px] font-medium text-white"
               >
                 Baixar o app
                 <DownArrow />
-              </Link> : <Link href={demoHref} onClick={() => closeMenu(false)} className="mt-5 rounded-full bg-black p-4 text-center text-white sm:hidden">Agendar demonstração ↗</Link>}
+              </Link>
             </nav>
           </div>
         </div>
