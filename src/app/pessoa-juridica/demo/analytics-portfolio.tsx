@@ -126,7 +126,7 @@ export function AllocationTab({ subject, hidden, flow }: { subject: SubjectId; h
         <MetricCard
           label="Desvio de alocação"
           icon="analytics"
-          value={percent1(info.deviation / 100).replace('%', ' p.p.')}
+          value={percent1(info.deviation / 100).replace(/%/g, ' p.p.')}
           detail="Em relação à referência ilustrativa"
           hint="Metade da soma das diferenças absolutas entre a alocação atual e a referência, por classe: quanto da carteira estaria em classes diferentes."
         />
