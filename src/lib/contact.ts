@@ -1,6 +1,8 @@
 // Contact form: validation, escaping and abuse limits for /api/contact.
 // Pure functions (no I/O) so they can be unit-tested.
 
+import { clientsLabel, getPlan, parseClientsParam, type PlanId } from './wealth-plans'
+
 export const LIMITS = { name: 120, email: 254, message: 5000, bodyBytes: 16_384 } as const
 
 export type ContactInput = { name: string; email: string; message: string }
@@ -61,6 +63,140 @@ export function buildContactEmail(input: ContactInput) {
         <p><strong>E-mail:</strong> ${escapeHtml(input.email)}</p>
         <p><strong>Mensagem:</strong></p>
         <p style="white-space: pre-line;">${escapeHtml(input.message)}</p>
+      </div>
+    `
+  return { subject, text, html }
+}
+
+// ---------------------------------------------------------------------------
+// Django Wealth: solicitação comercial de demonstração (mesmo endpoint, mesmo
+// transporte, limites e proteções; identificada pelo campo `kind`).
+
+export const DEMO_KIND = 'wealth-demo'
+
+export const INSTITUTION_TYPES = [
+  'Consultoria de investimentos',
+  'Assessoria de investimentos',
+  'Family office',
+  'Multi-family office',
+  'Gestora de recursos',
+  'Planejamento financeiro',
+  'Outra',
+] as const
+
+export const DEMO_LIMITS = { company: 160 } as const
+
+export type DemoRequestInput = {
+  name: string
+  email: string
+  phone: string
+  company: string
+  institution: (typeof INSTITUTION_TYPES)[number]
+  /** Contexto comercial vindo da página de planos (opcional). */
+  plan?: PlanId
+  clients?: number
+}
+
+export type DemoParseResult =
+  | { ok: true; value: DemoRequestInput }
+  | { ok: false; reason: 'invalid' }
+  | { ok: false; reason: 'spam' }
+
+export function isDemoRequest(body: unknown): boolean {
+  return !!body && typeof body === 'object' && (body as Record<string, unknown>).kind === DEMO_KIND
+}
+
+export function isValidEmail(email: string): boolean {
+  return email.length <= LIMITS.email && EMAIL_RE.test(email)
+}
+
+/** Dígitos nacionais de um telefone brasileiro (DDD + número), sem o +55. */
+export function phoneDigits(value: string): string {
+  let digits = value.replace(/\D/g, '')
+  if (digits.length > 11 && digits.startsWith('55')) digits = digits.slice(2)
+  return digits
+}
+
+/** Fixo: DDD + 8 dígitos (2–5). Celular: DDD + 9 + 8 dígitos. DDD 11–99, sem zero. */
+export function isValidBrazilianPhone(value: string): boolean {
+  const d = phoneDigits(value)
+  if (!/^[1-9][1-9]/.test(d)) return false
+  if (d.length === 10) return /^[2-5]$/.test(d[2])
+  if (d.length === 11) return d[2] === '9'
+  return false
+}
+
+/** Formatação progressiva para digitação: (31) 99876-5432 ou (31) 3456-7890. */
+export function formatBrazilianPhone(value: string): string {
+  const d = value.replace(/\D/g, '').slice(0, 11)
+  if (d.length === 0) return ''
+  if (d.length <= 2) return `(${d}`
+  const area = `(${d.slice(0, 2)}) `
+  const rest = d.slice(2)
+  if (d.length <= 6) return area + rest
+  if (d.length <= 10) return `${area}${rest.slice(0, 4)}-${rest.slice(4)}`
+  return `${area}${rest.slice(0, 5)}-${rest.slice(5)}`
+}
+
+function singleLine(value: unknown, max: number): string | null {
+  const raw = str(value)
+  // Campos que podem ir para cabeçalhos (Subject, Reply-To): quebras de linha são rejeitadas antes de normalizar.
+  if (!raw || HAS_CONTROL_CHAR.test(raw) || LINE_BREAKS.test(raw)) return null
+  const s = raw.trim().replace(/\s+/g, ' ')
+  return s && s.length <= max ? s : null
+}
+
+export function parseDemoRequest(body: unknown): DemoParseResult {
+  if (!isDemoRequest(body)) return { ok: false, reason: 'invalid' }
+  const b = body as Record<string, unknown>
+  const trap = str(b.website)
+  if (trap && trap.trim() !== '') return { ok: false, reason: 'spam' }
+
+  const name = singleLine(b.name, LIMITS.name)
+  const email = singleLine(b.email, LIMITS.email)
+  const company = singleLine(b.company, DEMO_LIMITS.company)
+  const rawPhone = singleLine(b.phone, 32)
+  const institution = INSTITUTION_TYPES.find((t) => t === b.institution)
+  if (!name || !email || !company || !rawPhone || !institution) return { ok: false, reason: 'invalid' }
+  if (!isValidEmail(email) || !isValidBrazilianPhone(rawPhone)) return { ok: false, reason: 'invalid' }
+  const value: DemoRequestInput = { name, email, company, institution, phone: formatBrazilianPhone(phoneDigits(rawPhone)) }
+
+  // Contexto da página de planos: opcional, mas, se enviado, precisa ser válido.
+  const absent = (v: unknown) => v === undefined || v === null || v === ''
+  if (!absent(b.plan)) {
+    const plan = getPlan(b.plan)
+    if (!plan) return { ok: false, reason: 'invalid' }
+    value.plan = plan.id
+  }
+  if (!absent(b.clients)) {
+    const clients = parseClientsParam(b.clients)
+    if (clients === undefined || !value.plan) return { ok: false, reason: 'invalid' }
+    value.clients = clients
+  }
+  return { ok: true, value }
+}
+
+export function buildDemoRequestEmail(input: DemoRequestInput) {
+  const subject = `[Django Wealth] Solicitação de demonstração — ${input.company}`.slice(0, 200)
+  const rows: [string, string][] = [
+    ['Nome', input.name],
+    ['E-mail', input.email],
+    ['Telefone / WhatsApp', input.phone],
+    ['Empresa', input.company],
+    ['Tipo de instituição', input.institution],
+  ]
+  const plan = getPlan(input.plan)
+  if (plan) rows.push(['Plano de interesse', plan.name])
+  if (plan && input.clients) rows.push(['Clientes simulados', clientsLabel(input.clients)])
+  const text = [
+    'Nova solicitação de demonstração do Django Wealth enviada pelo site.',
+    '',
+    ...rows.map(([k, v]) => `${k}: ${v}`),
+  ].join('\n')
+  const html = `
+      <div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; color: #111418;">
+        <p><strong>Nova solicitação de demonstração do Django Wealth</strong> enviada pelo site.</p>
+        ${rows.map(([k, v]) => `<p><strong>${k}:</strong> ${escapeHtml(v)}</p>`).join('\n        ')}
       </div>
     `
   return { subject, text, html }

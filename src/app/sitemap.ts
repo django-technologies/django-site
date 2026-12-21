@@ -8,10 +8,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = 'https://www.djangotechnologies.com';
   return [
     { url: `${base}/`, changeFrequency: 'weekly', priority: 1 },
+    { url: `${base}/pessoa-fisica`, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${base}/about`, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${base}/contact`, changeFrequency: 'yearly', priority: 0.5 },
-    { url: `${base}/memorando`, changeFrequency: 'yearly', priority: 0.4 },
-    { url: `${base}/insights`, changeFrequency: 'monthly', priority: 0.3 },
-    { url: `${base}/strategies`, changeFrequency: 'yearly', priority: 0.1 },
+    { url: `${base}/pessoa-fisica/contact`, changeFrequency: 'yearly', priority: 0.5 },
+    { url: `${base}/pessoa-fisica/memorando`, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${base}/pessoa-fisica/insights`, changeFrequency: 'monthly', priority: 0.3 },
+    { url: `${base}/pessoa-fisica/strategies`, changeFrequency: 'yearly', priority: 0.1 },
   ];
 }

@@ -119,3 +119,89 @@ describe('POST /api/contact', () => {
     expect(JSON.stringify(await res.json())).not.toContain('smtp');
   });
 });
+
+describe('POST /api/contact — Django Wealth demo request', () => {
+  const demo = {
+    kind: 'wealth-demo',
+    name: 'Ana Souza',
+    email: 'ana@escritorio.com.br',
+    phone: '31998765432',
+    company: 'Alfa <Capital>',
+    institution: 'Family office',
+    website: '',
+  };
+
+  it('sends a commercial request with its own subject and the escaped fields', async () => {
+    const POST = await loadRoute();
+    const res = await POST(request(demo));
+    expect(res.status).toBe(200);
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail.subject).toBe('[Django Wealth] Solicitação de demonstração — Alfa <Capital>');
+    expect(mail.replyTo).toBe('ana@escritorio.com.br');
+    expect(mail.text).toContain('Telefone / WhatsApp: (31) 99876-5432');
+    expect(mail.text).toContain('Tipo de instituição: Family office');
+    expect(mail.html).toContain('Alfa &lt;Capital&gt;');
+    expect(mail.html).not.toContain('<Capital>');
+  });
+
+  it.each([
+    ['missing company', { company: '' }],
+    ['invalid phone', { phone: '1234' }],
+    ['unknown institution', { institution: 'Banco' }],
+    ['invalid e-mail', { email: 'ana@' }],
+    ['line break in company (header injection)', { company: 'Alfa\r\nBcc: x@y.z' }],
+  ])('rejects %s with 400 and does not send', async (_label, patch) => {
+    const POST = await loadRoute();
+    const res = await POST(request({ ...demo, ...patch }));
+    expect(res.status).toBe(400);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it('includes the plan context from the pricing page', async () => {
+    const POST = await loadRoute();
+    const res = await POST(request({ ...demo, plan: 'professional', clients: 50 }));
+    expect(res.status).toBe(200);
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail.subject).toBe('[Django Wealth] Solicitação de demonstração — Alfa <Capital>');
+    expect(mail.text).toContain('Plano de interesse: Professional');
+    expect(mail.text).toContain('Clientes simulados: 50 clientes');
+  });
+
+  it('rejects a tampered plan context with 400', async () => {
+    const POST = await loadRoute();
+    const res = await POST(request({ ...demo, plan: 'gold', clients: 50 }));
+    expect(res.status).toBe(400);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it('drops honeypot submissions silently', async () => {
+    const POST = await loadRoute();
+    const res = await POST(request({ ...demo, website: 'http://spam' }));
+    expect(res.status).toBe(200);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it('reports 500 (never a fake success) when the transport is not configured', async () => {
+    vi.stubEnv('GMAIL_USER', '');
+    vi.stubEnv('GMAIL_PASS', '');
+    vi.stubEnv('CONTACT_TO', '');
+    const POST = await loadRoute();
+    const res = await POST(request(demo));
+    expect(res.status).toBe(500);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it('never logs the requester data', async () => {
+    const POST = await loadRoute();
+    await POST(request(demo));
+    const all = JSON.stringify(logs);
+    for (const value of ['Ana', 'ana@escritorio', '99876', 'Alfa']) expect(all).not.toContain(value);
+  });
+
+  it('keeps the PF contact message unchanged', async () => {
+    const POST = await loadRoute();
+    await POST(request(valid));
+    expect(sendMail.mock.calls[0][0].subject).toBe('Contato pelo site - Maria Silva');
+  });
+});
