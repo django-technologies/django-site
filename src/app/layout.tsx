@@ -8,14 +8,14 @@ const interTight = Inter_Tight({ subsets: ['latin'], variable: '--font-inter-tig
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
 
 const DESCRIPTION =
-  'Django AI é o app da Django Technologies para acompanhar ações brasileiras com rankings quantitativos, notícias com contexto e análises por ativo.';
+  'Django Wealth para gestão patrimonial em consultorias, assessorias e family offices. Django AI para inteligência de mercado e análise de ações por investidores.';
 
 export const metadata: Metadata = {
-  title: { default: 'Django Technologies | Django AI', template: '%s — Django Technologies' },
+  title: { default: 'Django Technologies', template: '%s — Django Technologies' },
   description: DESCRIPTION,
   metadataBase: new URL('https://www.djangotechnologies.com'),
   openGraph: {
-    title: 'Django AI — by Django Technologies',
+    title: 'Django Technologies',
     description: DESCRIPTION,
     url: 'https://www.djangotechnologies.com',
     siteName: 'Django Technologies',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Django AI — by Django Technologies',
+    title: 'Django Technologies',
     description: DESCRIPTION,
   },
   icons: {
