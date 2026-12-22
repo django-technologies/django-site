@@ -292,7 +292,7 @@ export function AllocationTab({ subject, hidden, flow }: { subject: SubjectId; h
                   <>
                     <td className="wd-num">100%</td>
                     <td className="wd-num" title="Desvio de alocação: metade da soma das diferenças absolutas">
-                      {percent1(info.deviation / 100).replace('%', ' p.p.')}
+                      {percent1(info.deviation / 100).replace(/%/g, ' p.p.')}
                     </td>
                   </>
                 )}
