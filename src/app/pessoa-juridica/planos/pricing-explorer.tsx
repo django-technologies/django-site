@@ -6,7 +6,9 @@ import {
   PLANS,
   PRICING,
   SLIDER_STEPS,
+  activeClientsLabel,
   clientsLabel,
+  formatCount,
   clientsToSlider,
   formatBRL,
   markPosition,
@@ -22,8 +24,8 @@ import styles from './planos.module.css';
 const MESSAGES: Record<Exclude<ClientsParse, { ok: true }>['reason'], string> = {
   empty: 'Informe a quantidade de clientes.',
   invalid: 'Use apenas números inteiros.',
-  negative: `Informe ao menos ${clientsLabel(PRICING.minClients)}.`,
-  below: `Informe ao menos ${clientsLabel(PRICING.minClients)}.`,
+  negative: 'Informe uma quantidade maior que zero.',
+  below: 'Informe uma quantidade maior que zero.',
   decimal: 'Use um número inteiro de clientes.',
   above: `O simulador aceita até ${clientsLabel(PRICING.maxClients)}.`,
 };
@@ -82,7 +84,7 @@ function PlanCard({ plan, previous, clients }: { plan: Plan; previous?: Plan; cl
       <div className={styles.priceBlock}>
         <p className={styles.unit}>
           <strong>{formatBRL(plan.pricePerClient)}</strong>
-          <span>por cliente/mês</span>
+          <span>por cliente ativo / mês</span>
         </p>
         <div className={styles.total}>
           <p>Total mensal estimado</p>
@@ -90,7 +92,7 @@ function PlanCard({ plan, previous, clients }: { plan: Plan; previous?: Plan; cl
             <strong>
               <Price value={price} />
             </strong>{' '}
-            para {clientsLabel(clients)}
+            para {activeClientsLabel(clients)}
           </p>
         </div>
       </div>
@@ -110,7 +112,7 @@ function PlanCard({ plan, previous, clients }: { plan: Plan; previous?: Plan; cl
         ))}
       </ul>
 
-      <Link href={demoHref(plan, clients)} className={styles.planCta}>
+      <Link href={demoHref(plan, clients)} className={styles.planCta} aria-label={`${plan.cta} do plano ${plan.name}`}>
         {plan.cta} <span aria-hidden="true">↗</span>
       </Link>
     </article>
@@ -128,7 +130,7 @@ export function PricingExplorer() {
   useEffect(() => {
     const timer = setTimeout(() => {
       const prices = PLANS.map((p) => `${p.name} ${formatBRL(monthlyPrice(p, clients))}`).join(', ');
-      setAnnouncement(`${clientsLabel(clients)}: ${prices} por mês.`);
+      setAnnouncement(`${activeClientsLabel(clients)}: ${prices} por mês.`);
     }, 700);
     return () => clearTimeout(timer);
   }, [clients]);
@@ -175,10 +177,12 @@ export function PricingExplorer() {
     <>
       <section className={styles.simulator} aria-labelledby={`${id}-title`}>
         <div className={styles.simHead}>
-          <h2 id={`${id}-title`}>Quantos clientes seu escritório acompanha?</h2>
+          <h2 id={`${id}-title`}>Quanto custa para o seu escritório?</h2>
           {PRICING.illustrative && <p className={styles.notice}>{PRICING.illustrativeLabel}</p>}
         </div>
-        <p className={styles.billing}>Sem mensalidade mínima. Sem taxa fixa.</p>
+        <p className={styles.billing}>
+          Informe a quantidade de clientes ativos e compare o investimento mensal de cada plano.
+        </p>
 
         <div className={styles.control}>
           <div className={styles.sliderWrap}>
@@ -190,8 +194,10 @@ export function PricingExplorer() {
               step={1}
               value={position}
               style={{ '--p': position / SLIDER_STEPS } as React.CSSProperties}
-              aria-label="Quantidade de clientes"
-              aria-valuetext={beyond ? `${clientsLabel(clients)} (acima de ${PRICING.sliderMax})` : clientsLabel(clients)}
+              aria-label="Quantidade de clientes ativos"
+              aria-valuetext={
+                beyond ? `${activeClientsLabel(clients)} (acima de ${formatCount(PRICING.sliderMax)})` : activeClientsLabel(clients)
+              }
               onChange={(e) => commit(sliderToClients(Number(e.target.value)))}
               onKeyDown={onSliderKey}
             />
@@ -205,7 +211,7 @@ export function PricingExplorer() {
                   style={{ '--x': markPosition(m) } as React.CSSProperties}
                   onClick={() => commit(m)}
                 >
-                  {m}
+                  {formatCount(m)}
                 </button>
               ))}
             </div>
@@ -213,7 +219,7 @@ export function PricingExplorer() {
 
           <div className={styles.count}>
             <label htmlFor={`${id}-clients`} className={styles.srOnly}>
-              Quantidade de clientes
+              Quantidade de clientes ativos
             </label>
             <input
               id={`${id}-clients`}
@@ -232,11 +238,11 @@ export function PricingExplorer() {
                 if (e.key === 'Enter') onFieldBlur();
               }}
             />
-            <span aria-hidden="true">{clients === 1 && !error ? 'cliente' : 'clientes'}</span>
+            <span aria-hidden="true">{clients === 1 && !error ? 'cliente ativo' : 'clientes ativos'}</span>
           </div>
         </div>
         <p id={`${id}-hint`} className={styles.hint} data-error={error ? true : undefined} aria-live="polite">
-          {error ?? (beyond ? `Acima de ${PRICING.sliderMax} clientes, ajuste pelo campo numérico.` : '')}
+          {error ?? (beyond ? `Acima de ${formatCount(PRICING.sliderMax)} clientes, ajuste pelo campo numérico.` : '')}
         </p>
         <p className={styles.srOnly} aria-live="polite">
           {announcement}

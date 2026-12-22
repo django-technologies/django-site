@@ -4,6 +4,7 @@ import {
   PLANS,
   PRICING,
   SLIDER_STEPS,
+  activeClientsLabel,
   clientsLabel,
   clientsToSlider,
   featureIncluded,
@@ -20,37 +21,46 @@ const prices = (clients: number) => PLANS.map((p) => nbsp(formatBRL(monthlyPrice
 
 describe('mensalidade', () => {
   it.each([
-    [1, ['R$ 10', 'R$ 15', 'R$ 20']],
-    [10, ['R$ 100', 'R$ 150', 'R$ 200']],
-    [20, ['R$ 200', 'R$ 300', 'R$ 400']],
-    [25, ['R$ 250', 'R$ 375', 'R$ 500']],
-    [50, ['R$ 500', 'R$ 750', 'R$ 1.000']],
-    [100, ['R$ 1.000', 'R$ 1.500', 'R$ 2.000']],
-    [500, ['R$ 5.000', 'R$ 7.500', 'R$ 10.000']],
+    [1, ['R$ 59', 'R$ 79', 'R$ 99']],
+    [10, ['R$ 590', 'R$ 790', 'R$ 990']],
+    [30, ['R$ 1.770', 'R$ 2.370', 'R$ 2.970']],
+    [100, ['R$ 5.900', 'R$ 7.900', 'R$ 9.900']],
+    [300, ['R$ 17.700', 'R$ 23.700', 'R$ 29.700']],
+    [1000, ['R$ 59.000', 'R$ 79.000', 'R$ 99.000']],
+    [2500, ['R$ 147.500', 'R$ 197.500', 'R$ 247.500']],
   ])('%i clientes', (clients, expected) => {
     expect(prices(clients)).toEqual(expected);
   });
 
-  it('cobra apenas por cliente ativo, sem mínimo, taxa fixa ou franquia', () => {
+  it('cobra apenas clientes × preço: sem mínimo, taxa fixa ou desconto por volume', () => {
     for (const plan of PLANS) {
-      expect(Object.keys(plan)).not.toContain('minimumMonthly');
-      for (const clients of [1, 2, 7, 19, 21, 333, 1500, PRICING.maxClients]) {
+      expect(Object.keys(plan).sort()).toEqual(
+        ['badge', 'cta', 'description', 'highlights', 'id', 'includesPrevious', 'name', 'pricePerClient'].filter(
+          (k) => k !== 'badge' || plan.badge,
+        ),
+      );
+      for (const clients of [1, 2, 7, 19, 21, 333, 999, 1001, 1500, 50_000, PRICING.maxClients]) {
         expect(monthlyPrice(plan, clients)).toBe(clients * plan.pricePerClient);
       }
+      // Preço marginal constante: cada cliente a mais custa exatamente o preço do plano.
+      expect(monthlyPrice(plan, 5001) - monthlyPrice(plan, 5000)).toBe(plan.pricePerClient);
+      expect(monthlyPrice(plan, 2) - monthlyPrice(plan, 1)).toBe(plan.pricePerClient);
     }
   });
 
   it('valores provisórios definidos no protótipo', () => {
     expect(PLANS.map((p) => [p.id, p.pricePerClient])).toEqual([
-      ['essential', 10],
-      ['professional', 15],
-      ['intelligence', 20],
+      ['essential', 59],
+      ['professional', 79],
+      ['intelligence', 99],
     ]);
   });
 
   it('formata quantidades com concordância', () => {
     expect(clientsLabel(1)).toBe('1 cliente');
     expect(clientsLabel(1500)).toBe('1.500 clientes');
+    expect(activeClientsLabel(1)).toBe('1 cliente ativo');
+    expect(activeClientsLabel(30)).toBe('30 clientes ativos');
   });
 });
 
@@ -94,18 +104,20 @@ describe('campo de clientes', () => {
 });
 
 describe('slider', () => {
-  it('marcações equidistantes e valor inicial no centro', () => {
+  it('marcações equidistantes; exemplo inicial de 30 clientes sobre a sua marcação', () => {
+    expect(PRICING.marks).toEqual([10, 30, 50, 100, 300, 1000]);
     expect(PRICING.marks.map(markPosition).map((p) => +p.toFixed(3))).toEqual([0.167, 0.333, 0.5, 0.667, 0.833, 1]);
-    expect(clientsToSlider(PRICING.initialClients)).toBe(SLIDER_STEPS / 2);
+    expect(PRICING.initialClients).toBe(30);
+    expect(markPosition(PRICING.initialClients)).toBeCloseTo(1 / 3);
   });
 
-  it('ida e volta preserva cada inteiro de 1 a 500', () => {
+  it('ida e volta preserva cada inteiro de 1 até o fim do slider', () => {
     for (let n = 1; n <= PRICING.sliderMax; n++) expect(sliderToClients(clientsToSlider(n))).toBe(n);
   });
 
   it('valores acima do slider ficam no fim do trilho', () => {
     expect(clientsToSlider(5000)).toBe(SLIDER_STEPS);
-    expect(sliderToClients(SLIDER_STEPS)).toBe(500);
+    expect(sliderToClients(SLIDER_STEPS)).toBe(1000);
     expect(sliderToClients(0)).toBe(1);
   });
 });
@@ -130,13 +142,27 @@ describe('funcionalidades', () => {
     });
   });
 
-  it('disponibilidade por categoria', () => {
-    const availability = CATEGORIES.map((c) => [c.id, PLANS.map((p) => featureIncluded(c.features[0].id, p.id))]);
+  it('disponibilidade por categoria, na ordem aprovada', () => {
+    const availability = CATEGORIES.map((c) => [
+      c.id,
+      c.features.length,
+      PLANS.map((p) => c.features.every((f) => featureIncluded(f.id, p.id))),
+    ]);
     expect(availability).toEqual([
-      ['consolidacao', [true, true, true]],
-      ['analises', [false, true, true]],
-      ['planejamento', [false, true, true]],
-      ['ia', [false, false, true]],
+      ['consolidacao', 10, [true, true, true]],
+      ['fluxo-caixa', 4, [false, true, true]],
+      ['quantitativa', 6, [false, true, true]],
+      ['contexto', 3, [false, false, true]],
+      ['monitor', 7, [false, false, true]],
+    ]);
+    expect(PLANS.map((p) => p.name)).toEqual(['Essential', 'Professional', 'Intelligence']);
+  });
+
+  it('cards: textos aprovados', () => {
+    expect(PLANS.map((p) => [p.badge, p.cta, p.highlights.length + (p.includesPrevious ? 1 : 0)])).toEqual([
+      [undefined, 'Agendar demonstração', 8],
+      ['Recomendado', 'Agendar demonstração', 8],
+      [undefined, 'Agendar demonstração', 8],
     ]);
   });
 

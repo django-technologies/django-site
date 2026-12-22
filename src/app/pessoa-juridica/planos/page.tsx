@@ -10,7 +10,7 @@ import styles from './planos.module.css';
 
 const title = 'Planos e preços | Django Wealth';
 const description =
-  'Conheça os planos do Django Wealth e simule a mensalidade de acordo com a quantidade de clientes do seu escritório.';
+  'Conheça os planos do Django Wealth e simule a mensalidade de acordo com a quantidade de clientes ativos do seu escritório.';
 const url = '/pessoa-juridica/planos';
 
 export const metadata = {
@@ -19,7 +19,7 @@ export const metadata = {
   alternates: { canonical: url },
   openGraph: { title, description, url, locale: 'pt_BR', siteName: 'Django Technologies', type: 'website' },
   twitter: { title, description, card: 'summary_large_image' as const },
-  // Preços provisórios do protótipo: fora dos buscadores.
+  // Fora dos buscadores até a publicação da área de Pessoa Jurídica.
   robots: { index: false },
 };
 
@@ -32,9 +32,12 @@ export default function PlansPage() {
           {/* Versão para fundo claro (texto preto, barras verdes), derivada do logotipo oficial. */}
           <Image src={logo} alt="Django Wealth" sizes="150px" priority className={styles.brand} />
           <h1>
-            Planos que crescem com seu escritório<em>.</em>
+            Um plano para todo o escritório<em>.</em>
           </h1>
-          <p>Escolha suas ferramentas. Pague apenas pelos clientes que você acompanha.</p>
+          <p>Escolha as ferramentas que sua equipe precisa e pague apenas pelos clientes ativos.</p>
+          <p className={styles.heroNote}>
+            Sem mensalidade mínima, taxa de implantação ou cobranças adicionais por instituição conectada.
+          </p>
         </section>
 
         <PricingExplorer />

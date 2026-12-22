@@ -1,21 +1,22 @@
 // Django Wealth: planos, preços e funcionalidades.
-// Cobrança por cliente ativo por mês, sem mensalidade mínima, taxa fixa ou franquia.
-// Fonte única para os cards, a tabela comparativa, as perguntas frequentes e o
-// contexto comercial enviado com a solicitação de demonstração. Valores
-// PROVISÓRIOS, usados apenas no protótipo: alterar aqui atualiza o site inteiro.
+// Cada escritório contrata um único plano para toda a operação. A mensalidade é
+// exclusivamente clientes ativos × preço do plano: sem mensalidade mínima, taxa de
+// implantação, cobrança por instituição ou conexão Open Finance, nem desconto por volume.
+// Fonte única para os cards, a tabela comparativa, o simulador e o contexto comercial
+// enviado com a solicitação de demonstração: alterar aqui atualiza o site inteiro.
 // Funções puras (sem I/O), compartilhadas entre cliente e servidor.
 
 export const PRICING = {
-  /** Exibe o aviso "Valores ilustrativos" enquanto a precificação não for definitiva. */
-  illustrative: true,
+  /** Exibe o aviso "Valores ilustrativos" (desligado: precificação definitiva). */
+  illustrative: false,
   illustrativeLabel: 'Valores ilustrativos',
   currency: 'BRL',
   locale: 'pt-BR',
-  /** Simulador: valor inicial, mínimo, fim do slider e marcações de referência. */
-  initialClients: 50,
+  /** Simulador: exemplo inicial, menor valor do campo, fim do slider e marcações de referência. */
+  initialClients: 30,
   minClients: 1,
-  sliderMax: 500,
-  marks: [10, 25, 50, 100, 200, 500],
+  sliderMax: 1000,
+  marks: [10, 30, 50, 100, 300, 1000],
   /** Limite do campo numérico (acima do slider), para evitar valores absurdos. */
   maxClients: 100_000,
 } as const;
@@ -45,60 +46,64 @@ export const CATEGORIES = [
     title: 'Consolidação patrimonial',
     from: 'essential',
     features: [
-      { id: 'visao-geral', label: 'Visão geral do escritório' },
-      { id: 'b3', label: 'Integração com a B3' },
-      { id: 'open-finance', label: 'Integração com Open Finance' },
-      { id: 'multi-instituicoes', label: 'Consolidação de múltiplas instituições' },
-      { id: 'reconciliacao', label: 'Reconciliação de posições' },
-      { id: 'ativos-externos', label: 'Cadastro de ativos externos' },
-      { id: 'por-instituicao', label: 'Distribuição por instituição' },
-      { id: 'por-classe', label: 'Distribuição por classe de ativo' },
+      { id: 'b3', label: 'Integração B3' },
+      { id: 'open-finance', label: 'Open Finance' },
+      { id: 'multi-institucional', label: 'Consolidação multi-institucional' },
+      { id: 'internacionais', label: 'Investimentos nacionais e internacionais' },
       { id: 'evolucao', label: 'Evolução patrimonial' },
-      { id: 'rentabilidade', label: 'Rentabilidade acumulada' },
-      { id: 'benchmarks', label: 'Comparação com benchmarks' },
+      { id: 'rentabilidade', label: 'Rentabilidade e benchmarks' },
+      { id: 'alocacao', label: 'Alocação de ativos' },
+      { id: 'posicoes', label: 'Análise das posições' },
+      { id: 'fees', label: 'Gestão e cálculo de fees' },
+      { id: 'exportacao', label: 'Exportação de relatórios' },
     ],
   },
   {
-    id: 'analises',
-    title: 'Análises avançadas',
+    id: 'fluxo-caixa',
+    title: 'Fluxo de caixa',
     from: 'professional',
     features: [
-      { id: 'volatilidade', label: 'Volatilidade anualizada' },
-      { id: 'sharpe', label: 'Índice de Sharpe' },
-      { id: 'drawdown', label: 'Drawdown máximo' },
-      { id: 'beta', label: 'Beta' },
-      { id: 'correlacao', label: 'Matriz de correlação' },
-      { id: 'concentracao', label: 'Análise de concentração' },
-      { id: 'alocacao', label: 'Alocação de referência' },
-      { id: 'atribuicao', label: 'Atribuição de performance' },
-    ],
-  },
-  {
-    id: 'planejamento',
-    title: 'Planejamento financeiro',
-    from: 'professional',
-    features: [
-      { id: 'fluxo-caixa', label: 'Fluxo de caixa' },
-      { id: 'receitas-despesas', label: 'Consolidação de receitas e despesas' },
+      { id: 'entradas-despesas', label: 'Consolidação de entradas e despesas' },
       { id: 'categorizacao', label: 'Categorização de movimentações' },
-      { id: 'poupanca', label: 'Análise da capacidade de poupança' },
-      { id: 'projecoes', label: 'Projeções patrimoniais' },
-      { id: 'cenarios', label: 'Simulação de cenários' },
+      { id: 'evolucao-fluxo', label: 'Evolução mensal do fluxo financeiro' },
+      { id: 'aportes', label: 'Acompanhamento de aportes' },
     ],
   },
   {
-    id: 'ia',
-    title: 'Inteligência artificial',
+    id: 'quantitativa',
+    title: 'Inteligência quantitativa',
+    from: 'professional',
+    features: [
+      { id: 'terminal', label: 'Terminal de análise de ativos' },
+      { id: 'historico', label: 'Histórico de operações e proventos' },
+      { id: 'correlacao', label: 'Matriz de correlação' },
+      { id: 'cambial', label: 'Exposição cambial' },
+      { id: 'concentracao', label: 'Análise de concentração' },
+      { id: 'volatilidade', label: 'Volatilidade e drawdown' },
+    ],
+  },
+  {
+    id: 'contexto',
+    title: 'Contexto de mercado',
+    from: 'intelligence',
+    features: [
+      { id: 'noticias-carteiras', label: 'Notícias relacionadas às carteiras' },
+      { id: 'noticias-investimento', label: 'Notícias por investimento' },
+      { id: 'ativos-citados', label: 'Identificação dos ativos citados' },
+    ],
+  },
+  {
+    id: 'monitor',
+    title: 'Monitor de IA',
     from: 'intelligence',
     features: [
       { id: 'monitor-ia', label: 'Monitor de investimentos por IA' },
-      { id: 'noticias', label: 'Monitoramento de notícias' },
-      { id: 'documentos', label: 'Monitoramento de documentos corporativos' },
-      { id: 'hipoteses', label: 'Formulação de hipóteses econômicas' },
-      { id: 'reacoes', label: 'Análise de reações de mercado' },
-      { id: 'controle', label: 'Comparação com grupos de controle' },
-      { id: 'relatorios', label: 'Relatórios diários de inteligência' },
-      { id: 'riscos', label: 'Identificação de riscos e pontos de atenção' },
+      { id: 'hipoteses', label: 'Formulação de hipóteses de investimento' },
+      { id: 'reacao', label: 'Avaliação da reação do mercado' },
+      { id: 'evidencias', label: 'Análise de evidências' },
+      { id: 'riscos', label: 'Identificação de riscos' },
+      { id: 'relatorios', label: 'Relatórios de investigação' },
+      { id: 'marcos', label: 'Próximos marcos e verificações' },
     ],
   },
 ] as const satisfies readonly {
@@ -113,49 +118,54 @@ export const PLANS: readonly Plan[] = [
   {
     id: 'essential',
     name: 'Essential',
-    pricePerClient: 10,
-    description: 'Centralize o patrimônio dos seus clientes e acompanhe o desempenho de cada carteira.',
-    cta: 'Conhecer o Essential',
+    pricePerClient: 59,
+    description: 'Consolide e acompanhe o patrimônio dos seus clientes em um único lugar.',
+    cta: 'Agendar demonstração',
     includesPrevious: false,
     highlights: [
       { label: 'Integração com B3 e Open Finance', covers: ['b3', 'open-finance'] },
-      { label: 'Consolidação patrimonial', covers: ['visao-geral', 'multi-instituicoes', 'por-instituicao', 'por-classe'] },
-      { label: 'Reconciliação de posições', covers: ['reconciliacao'] },
-      { label: 'Cadastro de ativos externos', covers: ['ativos-externos'] },
-      { label: 'Evolução patrimonial', covers: ['evolucao'] },
-      { label: 'Rentabilidade e benchmarks', covers: ['rentabilidade', 'benchmarks'] },
+      { label: 'Consolidação patrimonial multi-institucional', covers: ['multi-institucional'] },
+      { label: 'Investimentos nacionais e internacionais', covers: ['internacionais'] },
+      { label: 'Evolução patrimonial e rentabilidade', covers: ['evolucao', 'rentabilidade'] },
+      { label: 'Comparação com benchmarks', covers: ['rentabilidade'] },
+      { label: 'Alocação e análise de ativos', covers: ['alocacao', 'posicoes'] },
+      { label: 'Gestão e cálculo de fees', covers: ['fees'] },
+      { label: 'Exportação de relatórios', covers: ['exportacao'] },
     ],
   },
   {
     id: 'professional',
     name: 'Professional',
-    pricePerClient: 15,
-    description: 'Aprofunde suas análises e ofereça um planejamento financeiro mais completo.',
+    pricePerClient: 79,
+    description: 'Amplie sua análise com planejamento financeiro e inteligência quantitativa.',
     badge: 'Recomendado',
-    cta: 'Conhecer o Professional',
+    cta: 'Agendar demonstração',
     includesPrevious: true,
     highlights: [
-      { label: 'Indicadores avançados de risco', covers: ['volatilidade', 'sharpe', 'drawdown', 'beta'] },
+      { label: 'Fluxo de caixa consolidado', covers: ['entradas-despesas', 'evolucao-fluxo'] },
+      { label: 'Categorização de receitas e despesas', covers: ['categorizacao'] },
+      { label: 'Acompanhamento de aportes', covers: ['aportes'] },
+      { label: 'Terminal de análise de ativos', covers: ['terminal'] },
+      { label: 'Histórico de operações e proventos', covers: ['historico'] },
       { label: 'Matriz de correlação', covers: ['correlacao'] },
-      { label: 'Atribuição de performance', covers: ['atribuicao'] },
-      { label: 'Alocação de referência', covers: ['alocacao'] },
-      { label: 'Fluxo de caixa', covers: ['fluxo-caixa'] },
-      { label: 'Projeções patrimoniais', covers: ['projecoes'] },
+      { label: 'Análise de risco, concentração e exposição cambial', covers: ['volatilidade', 'concentracao', 'cambial'] },
     ],
   },
   {
     id: 'intelligence',
     name: 'Intelligence',
-    pricePerClient: 20,
-    description: 'Incorpore inteligência artificial e pesquisa de mercado à rotina da sua equipe.',
-    cta: 'Conhecer o Intelligence',
+    pricePerClient: 99,
+    description: 'Investigue acontecimentos de mercado e identifique oportunidades com inteligência artificial.',
+    cta: 'Agendar demonstração',
     includesPrevious: true,
     highlights: [
+      { label: 'Notícias relacionadas às carteiras', covers: ['noticias-carteiras'] },
       { label: 'Monitor de investimentos por IA', covers: ['monitor-ia'] },
-      { label: 'Monitoramento de notícias e documentos corporativos', covers: ['noticias', 'documentos'] },
-      { label: 'Investigação de hipóteses econômicas', covers: ['hipoteses'] },
-      { label: 'Análise de reações de mercado', covers: ['reacoes'] },
-      { label: 'Relatórios diários de inteligência', covers: ['relatorios'] },
+      { label: 'Formulação de hipóteses de investimento', covers: ['hipoteses'] },
+      { label: 'Avaliação da reação do mercado', covers: ['reacao'] },
+      { label: 'Investigação de evidências e riscos', covers: ['evidencias', 'riscos'] },
+      { label: 'Relatórios com conclusões fundamentadas', covers: ['relatorios'] },
+      { label: 'Acompanhamento de eventos relevantes', covers: ['marcos', 'noticias-investimento'] },
     ],
   },
 ];
@@ -205,6 +215,10 @@ export function clientsLabel(count: number): string {
   return `${formatCount(count)} ${count === 1 ? 'cliente' : 'clientes'}`;
 }
 
+export function activeClientsLabel(count: number): string {
+  return `${formatCount(count)} ${count === 1 ? 'cliente ativo' : 'clientes ativos'}`;
+}
+
 export type ClientsParse =
   | { ok: true; value: number }
   | { ok: false; reason: 'empty' | 'invalid' | 'negative' | 'decimal' | 'below' | 'above'; suggestion?: number };
@@ -244,9 +258,9 @@ export function parseClientsParam(value: unknown): number | undefined {
 }
 
 // ---------------------------------------------------------------------------
-// Escala do slider: marcações equidistantes (1 · 10 · 25 · 50 · 100 · 200 · 500),
+// Escala do slider: marcações equidistantes (1 · 10 · 30 · 50 · 100 · 300 · 1.000),
 // interpolação linear entre elas. Faixas pequenas ficam tão precisas quanto as
-// grandes; 50, o valor inicial, fica no centro.
+// grandes, e o slider cobre de escritórios pequenos a operações maiores.
 
 const STOPS = [PRICING.minClients, ...PRICING.marks];
 export const SLIDER_STEPS = (STOPS.length - 1) * 1000;

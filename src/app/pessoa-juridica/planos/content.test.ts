@@ -1,17 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { faq } from './content';
 
-const nbsp = (s: string) => s.replace(/\u00a0/g, ' ');
-
 describe('perguntas frequentes', () => {
-  it('explica a cobrança por cliente com exemplo derivado da configuração', () => {
-    const answer = faq.find(([q]) => q === 'Como é calculada a mensalidade?')?.[1];
-    expect(nbsp(answer ?? '')).toBe(
-      'Basta multiplicar o número de clientes ativos pelo valor unitário do plano escolhido. Por exemplo, um escritório com 50 clientes no plano Professional pagaria R$ 750 por mês.',
-    );
+  it('sete perguntas aprovadas, na ordem', () => {
+    expect(faq.map(([q]) => q)).toEqual([
+      'Como funciona a cobrança?',
+      'Existe mensalidade mínima?',
+      'Posso contratar planos diferentes para cada cliente?',
+      'As integrações com B3 e Open Finance estão incluídas?',
+      'Existe cobrança adicional por instituição financeira?',
+      'Existe taxa de implantação?',
+      'Como funciona o Monitor de IA?',
+    ]);
   });
 
-  it('não menciona mensalidade mínima', () => {
-    expect(faq.flat().join(' ')).not.toMatch(/mínim/i);
+  it('não menciona condições contratuais ainda não definidas', () => {
+    expect(faq.flat().join(' ')).not.toMatch(/fidelidade|cancel|gratuit|reajuste|desconto|a partir de|sob consulta/i);
   });
 });
