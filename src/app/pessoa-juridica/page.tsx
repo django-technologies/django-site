@@ -23,7 +23,6 @@ export const metadata = {
     type: 'website',
   },
   twitter: { title, description, card: 'summary_large_image' as const },
-  robots: { index: false },
 };
 
 function Demo({ label = 'Agendar uma demonstração' }: { label?: string }) {

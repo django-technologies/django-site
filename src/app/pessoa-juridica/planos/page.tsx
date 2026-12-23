@@ -19,8 +19,6 @@ export const metadata = {
   alternates: { canonical: url },
   openGraph: { title, description, url, locale: 'pt_BR', siteName: 'Django Technologies', type: 'website' },
   twitter: { title, description, card: 'summary_large_image' as const },
-  // Fora dos buscadores até a publicação da área de Pessoa Jurídica.
-  robots: { index: false },
 };
 
 export default function PlansPage() {
