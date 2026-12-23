@@ -75,13 +75,18 @@
 
 .about,.invite {padding:clamp(76px,8vw,140px) 0;align-items:center}
 .aboutSection {position:relative;overflow:hidden}
-.about {position:relative;z-index:1}
-.about > div {max-width:min(47%,660px)}
-/* Paisagem à direita, revelada da esquerda para a direita sobre o fundo claro. */
-.city {position:absolute;top:0;right:0;bottom:0;width:60%;
-  -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.08) 8%,rgba(0,0,0,.3) 16%,rgba(0,0,0,.68) 27%,rgba(0,0,0,.92) 37%,black 44%,black 100%);
-  mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.08) 8%,rgba(0,0,0,.3) 16%,rgba(0,0,0,.68) 27%,rgba(0,0,0,.92) 37%,black 44%,black 100%)}
-.city img {object-fit:cover;object-position:66% 50%}
+/* Layout editorial full bleed: texto alinhado ao container (~45%), fotografia ocupando os 55% à direita,
+   encostada na borda da viewport e no topo/base da seção, com corte vertical limpo. */
+.about {display:flex;align-items:center;min-height:44vw;padding-block:clamp(48px,4.2vw,96px)}
+.about > div {width:calc(45vw - max(50vw - 790px, 0px) - 3.5vw - clamp(40px,4.2vw,88px))}
+.research {position:absolute;top:0;right:0;bottom:0;width:55%;margin:0;overflow:hidden}
+.research img {object-fit:cover;object-position:20% 30%}
+@media(prefers-reduced-motion:no-preference){
+ @supports (animation-timeline:view()){
+  .research img {animation:researchEnter linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+ }
+}
+@keyframes researchEnter {from {opacity:.35;transform:scale(1.035)}}
 .about h2,.invite h2 {font-size:clamp(44px,4.2vw,68px);text-wrap:balance;max-width:21ch}
 .about h2 {margin:22px 0 30px}
 .about p,.invite p {font-size:clamp(16px,1.25vw,19px);max-width:56ch;margin-top:18px}
@@ -99,18 +104,15 @@
 .invite .cta:hover {background:#80eb6e}
 .invite .cta:focus-visible {outline:2px solid white;outline-offset:5px}
 .invite .cta:active {background:#44c330;transform:translateY(1px)}
+@media(max-width:1100px){
+  .about {min-height:0;padding-block:72px 40px}
+  .about > div {width:auto;max-width:680px}
+  .research {position:relative;width:100%;aspect-ratio:1402/1122}
+}
 @media(max-width:800px){
   .about,.invite {padding:60px 0}
   .about {padding-bottom:36px}
-  .about > div {max-width:none}
-  .city {position:relative;width:100%;aspect-ratio:3/2;
-    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.3) 5%,rgba(0,0,0,.75) 10%,black 15%);
-    mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.3) 5%,rgba(0,0,0,.75) 10%,black 15%)}
-  .city img {object-position:62% 50%}
   .about h2,.invite h2 {font-size:clamp(38px,7vw,50px)}
   .about h2 {margin:16px 0 22px}
   .invite {flex-direction:column;align-items:flex-start;gap:28px}
-}
-@media(max-width:560px){
-  .city {aspect-ratio:4/3}
 }
