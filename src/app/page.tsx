@@ -6,7 +6,7 @@ import LegacyAnchors from '../components/legacy-anchors';
 import Devices from '../components/devices';
 import Technology from '../components/technology';
 import styles from './home.module.css';
-import beloHorizonte from '../../public/about/belo-horizonte.webp';
+import research from '../../public/about/pesquisa-quantitativa.webp';
 
 export const metadata = {
   title: { absolute: 'Django Technologies | Tecnologia para o mercado financeiro' },
@@ -65,15 +65,16 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <div className={styles.city}>
+          {/* Fotografia ilustrativa da atividade de pesquisa: os números exibidos não são resultados da Django. */}
+          <figure className={styles.research}>
             <Image
-              src={beloHorizonte}
-              alt="Vista de Belo Horizonte com a serra ao fundo e um edifício de fachada sinuosa em primeiro plano."
+              src={research}
+              alt="Estação de pesquisa quantitativa com desenvolvimento em Python e validação de modelos estatísticos."
               fill
-              sizes="(max-width: 800px) 100vw, 60vw"
+              sizes="(max-width: 1100px) 100vw, 55vw"
               quality={90}
             />
-          </div>
+          </figure>
         </section>
         <section aria-labelledby="meeting-title" className={styles.meeting}>
           <div className={styles.wrap}>

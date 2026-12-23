@@ -1,185 +1,325 @@
+import Image from 'next/image';
+import Link from 'next/link';
 import Header from '../../components/header';
 import Footer from '../../components/footer';
-import Image from 'next/image';
-import FormulaWall from '../../components/formula-wall';
+import beloHorizonte from '../../../public/about/belo-horizonte.webp';
+import { BookIcon, LinkedInIcon, PinIcon, PrismIcon, ScatterIcon, SpiralIcon, Topography } from './art';
+import { Reveal } from './reveal';
+import styles from './about.module.css';
+
+const title = 'Sobre a Django Technologies | Tecnologia Financeira';
+const description =
+  'Conheça a Django Technologies, empresa brasileira de tecnologia financeira que une engenharia de software, ciência de dados e pesquisa quantitativa para profissionais e investidores.';
+const url = '/about';
 
 export const metadata = {
-  title: 'Sobre',
-  description: 'Django Technologies: software, dados e pesquisa quantitativa. Criadores do Django AI.',
+  title: { absolute: title },
+  description,
+  alternates: { canonical: url },
+  openGraph: { title, description, url, locale: 'pt_BR', siteName: 'Django Technologies', type: 'website' },
+  twitter: { title, description, card: 'summary_large_image' as const },
 };
+
+const milestones = [
+  {
+    title: 'A origem',
+    text: 'Amigos desde os tempos de colégio, Pedro Cantarutti e Bernardo Marques fundaram a Django Technologies em 2025, com o propósito de democratizar o acesso a investimentos e à educação financeira de qualidade.',
+  },
+  {
+    title: 'Django AI',
+    text: 'Nosso primeiro produto aproximou investidores individuais de ferramentas de análise quantitativa, inteligência artificial e informações sobre o mercado financeiro.',
+  },
+  {
+    title: 'Django Wealth',
+    text: 'Os desafios de consolidar informações e acompanhar carteiras distribuídas entre diferentes instituições financeiras nos levaram a desenvolver uma plataforma para consultorias, assessorias e family offices.',
+  },
+];
+
+const principles = [
+  {
+    Icon: ScatterIcon,
+    title: 'Rigor científico',
+    text: 'Formulamos hipóteses, conduzimos experimentos e avaliamos criticamente nossos resultados.',
+  },
+  {
+    Icon: PrismIcon,
+    title: 'Transparência',
+    text: 'Comunicamos as metodologias, os riscos e as limitações das nossas análises.',
+  },
+  {
+    Icon: BookIcon,
+    title: 'Acessibilidade',
+    text: 'Tornamos ferramentas e conhecimentos financeiros sofisticados mais próximos de investidores e profissionais.',
+  },
+  {
+    Icon: SpiralIcon,
+    title: 'Evolução contínua',
+    text: 'Investigamos novos problemas e desenvolvemos tecnologias para acompanhar as transformações do mercado.',
+  },
+];
+
+const founders = [
+  {
+    id: 'pedro',
+    first: 'Pedro',
+    last: 'Cantarutti',
+    role: 'Cofundador e CEO',
+    photo: '/team/pedro-ceo.png',
+    size: [1046, 1163],
+    linkedin: 'https://www.linkedin.com/in/pedroarthurcantarutti/',
+    bio: [
+      'Mestrando em Financial Engineering pela WorldQuant University, engenheiro químico pela Universidade Federal de Minas Gerais (UFMG), com pós-graduação em Ciência de Dados pela PUC-Rio e formação avançada em Machine Learning pelo IMPA.',
+      'Possui experiência em consultoria estratégica e desenvolvimento de soluções tecnológicas, com atuação em ciência de dados, inteligência artificial e pesquisa quantitativa aplicada ao mercado financeiro.',
+    ],
+  },
+  {
+    id: 'bernardo',
+    first: 'Bernardo',
+    last: 'Marques',
+    role: 'Cofundador e CTO',
+    photo: '/team/bernardo-cto-site.png',
+    size: [959, 1000],
+    linkedin: 'https://www.linkedin.com/in/bernardo-byrro/',
+    bio: [
+      'Mestrando em Financial Engineering pela WorldQuant University, engenheiro de produção pela PUC Minas, com pós-graduação em Ciência de Dados pelo Instituto Tecnológico de Aeronáutica (ITA) e formação avançada em Machine Learning pelo IMPA.',
+      'Possui experiência no mercado financeiro, com atuação em renda variável e derivativos, combinando conhecimento de mercado, tecnologia e métodos quantitativos.',
+    ],
+  },
+] as const;
+
+// Formação acadêmica dos fundadores (não são parceiras, clientes nem apoiadoras da Django).
+// Logotipos oficiais em public/images/institutions.
+// `color`: versão colorida oficial, mostrada no hover. `h`: altura visual para equilíbrio óptico.
+const institutions = [
+  { name: 'WorldQuant University', file: 'wqu', w: 220, h: 74, color: true, size: 52 },
+  { name: 'IMPA, Instituto de Matemática Pura e Aplicada', file: 'impa', w: 81, h: 44, color: false, size: 46 },
+  { name: 'UFMG, Universidade Federal de Minas Gerais', file: 'ufmg', w: 149, h: 64, color: true, size: 52 },
+  { name: 'ITA, Instituto Tecnológico de Aeronáutica', file: 'ita', w: 372, h: 79, color: true, size: 44, ext: 'png' },
+  { name: 'PUC-Rio, Pontifícia Universidade Católica do Rio de Janeiro', file: 'puc-rio', w: 1866, h: 1100, color: false, size: 60 },
+  { name: 'PUC Minas, Pontifícia Universidade Católica de Minas Gerais', file: 'puc-minas', w: 198, h: 73, color: true, size: 56 },
+];
+
+const vars = (v: Record<string, string | number>) => v as React.CSSProperties;
 
 export default function About() {
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--color-bg)] text-[var(--color-text)]">
+    <>
       <Header />
-
-      <main id="conteudo" className="flex-1">
-        <section className="mx-auto max-w-screen-xl px-6 pb-[4.5rem] pt-16 md:pb-[5.5rem] md:pt-[5.5rem] lg:pb-24 lg:pt-24">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,0.96fr)_minmax(420px,1.04fr)] lg:items-center lg:gap-8">
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-3 rounded-full border border-[color:var(--color-border)] bg-white px-4 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--color-muted)] shadow-[0_8px_24px_rgba(5,5,5,0.04)]">
-                <span className="h-2 w-2 rounded-full bg-[var(--brand-green)]" />
-                Django Technologies
-              </div>
-
-              <div className="mt-10 h-px w-[4.5rem] bg-[color:rgb(81_214_59_/_78%)]" />
-
-              <h1 className="mt-8 max-w-[12.5ch] text-[clamp(2.25rem,4.5vw,3.75rem)] font-medium leading-[0.94] tracking-[-0.035em] text-[var(--color-text)]">
-                Sobre a Django
+      <main id="conteudo" className={styles.page}>
+        {/* 1. Abertura */}
+        <section className={styles.hero} aria-labelledby="sobre-titulo">
+          <div className={styles.landscape}>
+            <Image
+              src={beloHorizonte}
+              alt="Vista de Belo Horizonte em preto e branco, com a Serra do Curral ao fundo destacada por um contorno verde."
+              fill
+              preload
+              quality={90}
+              sizes="(max-width: 800px) 100vw, 68vw"
+            />
+            <p className={styles.place}>
+              <PinIcon />
+              Belo Horizonte, MG
+            </p>
+          </div>
+          <div className={styles.wrap}>
+            <div className={styles.heroText}>
+              <p className={styles.eyebrow}>Sobre a Django</p>
+              <h1 id="sobre-titulo">
+                Ciência e tecnologia <br className={styles.desk} />a serviço dos <br className={styles.desk} />
+                investimentos<span>.</span>
               </h1>
-
-              <div className="mt-6 max-w-[64ch] space-y-5 text-[17px] leading-8 text-[color:rgb(5_5_5_/_72%)]">
-                <p>
-                  A Django Technologies é uma empresa de tecnologia financeira. Combinamos software, dados e pesquisa
-                  quantitativa para construir infraestrutura de inteligência de mercado.
-                </p>
-                <p>
-                  Nosso principal produto público é o Django AI, um app para acompanhar ações brasileiras com Top Ações,
-                  ranking quantitativo, notícias com contexto e análises por ativo. O conteúdo é informacional, não
-                  personalizado e orientado por metodologia quantitativa.
-                </p>
-                <p>
-                  Seguimos princípios claros: qualidade dos dados, hipóteses testáveis, validação estatística, risco
-                  explícito e transparência metodológica. É essa cultura de pesquisa que sustenta o produto.
-                </p>
-              </div>
-            </div>
-
-            <div className="hidden h-[420px] lg:-ml-8 lg:block xl:-ml-12 xl:h-[460px]" aria-hidden="true">
-              <FormulaWall variant="hero" decorative />
+              <p className={styles.lead}>
+                Fundada em 2025, em Belo Horizonte, a Django Technologies reúne engenharia de software, ciência de dados e
+                pesquisa quantitativa para desenvolver soluções para profissionais e investidores.
+              </p>
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-screen-xl px-6 pb-14 md:pb-16">
-          <div className="border-t border-[color:var(--color-border)] pt-8 md:pt-10">
-            <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--color-muted)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--brand-green)]" />
-              Fundadores
+        {/* 2. Nossa história */}
+        <section className={styles.history} aria-labelledby="historia">
+          <div className={styles.wrap}>
+            <p className={styles.eyebrow}>Nossa história</p>
+            <h2 id="historia">
+              Da pesquisa à tecnologia financeira<span>.</span>
+            </h2>
+            <div className={styles.timeline} data-reveal>
+              <span className={styles.line} aria-hidden="true" />
+              <ol>
+                {milestones.map((m, i) => (
+                  <li key={m.title} style={vars({ '--i': i })}>
+                    <span className={styles.dot} aria-hidden="true" />
+                    <h3>{m.title}</h3>
+                    <p>{m.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* 3 e 4. Propósito e princípios */}
+        <section className={styles.purpose} aria-labelledby="proposito">
+          <Topography className={styles.topo} />
+          <div className={styles.wrap}>
+            <div className={styles.purposeHead} data-reveal>
+              <p className={styles.eyebrow}>Nosso propósito</p>
+              <h2 id="proposito">
+                Democratizar o acesso a investimentos, conhecimento e tecnologia financeira <span>de qualidade.</span>
+              </h2>
+            </div>
+            <h3 className={styles.srOnly}>Nossos princípios</h3>
+            <ul className={styles.principles} data-reveal>
+              {principles.map(({ Icon, title: t, text }, i) => (
+                <li key={t} style={vars({ '--i': i })}>
+                  <Icon className={styles.icon} />
+                  <h4>{t}</h4>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* 5. Soluções */}
+        <section className={styles.solutions} aria-labelledby="solucoes">
+          <div className={styles.wrap}>
+            <p className={styles.eyebrow}>Nossas soluções</p>
+            <h2 id="solucoes">
+              Duas frentes de atuação<span>.</span>
+            </h2>
+            <div className={styles.products}>
+              <article className={styles.wealth} data-reveal>
+                <div>
+                  <h3>Django Wealth</h3>
+                  <p>
+                    Consolidação patrimonial, análise quantitativa e inteligência de mercado para consultorias, assessorias e
+                    family offices.
+                  </p>
+                  <Link href="/pessoa-juridica" className={styles.link}>
+                    Conhecer o Django Wealth <span aria-hidden="true">↗</span>
+                  </Link>
+                </div>
+                <Image
+                  src="/product/django-wealth-laptop.png"
+                  alt="Painel do Django Wealth com patrimônio consolidado, evolução patrimonial e distribuição de investimentos."
+                  width={1536}
+                  height={1024}
+                  sizes="(max-width: 800px) 92vw, (max-width: 1100px) 60vw, 34vw"
+                  quality={90}
+                  className={styles.laptop}
+                />
+              </article>
+              <article className={styles.ai} data-reveal>
+                <div>
+                  <h3>Django AI</h3>
+                  <p>Análise quantitativa, inteligência artificial e informações de mercado para investidores individuais.</p>
+                  <Link href="/pessoa-fisica" className={styles.link}>
+                    Conhecer o Django AI <span aria-hidden="true">↗</span>
+                  </Link>
+                </div>
+                <Image
+                  src="/product/django-ai-smartphone.png"
+                  alt="Aplicativo Django AI com ranking quantitativo de ações brasileiras."
+                  width={887}
+                  height={1774}
+                  sizes="(max-width: 800px) 36vw, 13vw"
+                  quality={90}
+                  className={styles.phone}
+                />
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* 6 e 7. Fundadores e formação acadêmica */}
+        <section className={styles.founders} aria-labelledby="fundadores">
+          <div className={styles.wrap}>
+            <p className={styles.eyebrow}>Fundadores</p>
+            <h2 id="fundadores">
+              Quem está por trás da Django<span>.</span>
+            </h2>
+            <div className={styles.people}>
+              {founders.map((f) => (
+                <article key={f.id} className={styles.person} data-person={f.id} data-reveal>
+                  <div className={styles.portrait}>
+                    <Image
+                      src={f.photo}
+                      alt={`Retrato de ${f.first} ${f.last}`}
+                      width={f.size[0]}
+                      height={f.size[1]}
+                      sizes="(max-width: 560px) 70vw, (max-width: 1100px) 34vw, 18vw"
+                    />
+                  </div>
+                  <div className={styles.bio}>
+                    <h3>
+                      <span>{f.first}</span> <span>{f.last}</span>
+                      <a
+                        href={f.linkedin}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.linkedin}
+                        aria-label={`LinkedIn de ${f.first} ${f.last} (abre em nova aba)`}
+                      >
+                        <LinkedInIcon />
+                      </a>
+                    </h3>
+                    <p className={styles.role}>{f.role}</p>
+                    {f.bio.map((p) => (
+                      <p key={p.slice(0, 24)}>{p}</p>
+                    ))}
+                  </div>
+                </article>
+              ))}
             </div>
 
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <article className="group relative rounded-[28px] border border-[color:var(--color-border)] bg-white p-7 shadow-[0_16px_40px_rgba(17,20,24,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[color:rgb(81_214_59_/_24%)] hover:shadow-[0_22px_46px_rgba(17,20,24,0.08)] md:p-8">
-                <a
-                  href="https://www.linkedin.com/in/pedroarthurcantarutti/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Abrir o LinkedIn de Pedro Cantarutti em nova aba"
-                  className="absolute right-5 top-5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:rgb(255_255_254_/_92%)] text-[var(--color-muted)] shadow-[0_8px_20px_rgba(17,20,24,0.05)] transition-colors hover:border-[color:rgb(81_214_59_/_24%)] hover:bg-[color:rgb(81_214_59_/_8%)] hover:text-[var(--brand-green-dark)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[color:var(--focus-ring)]"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-4 w-4"
-                    aria-hidden="true"
-                  >
-                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                    <rect width="4" height="12" x="2" y="9" />
-                    <circle cx="4" cy="4" r="2" />
-                  </svg>
-                  <span className="sr-only">LinkedIn de Pedro Cantarutti</span>
-                </a>
-
-                <span className="mb-5 block h-1.5 w-10 rounded-full bg-[color:rgb(81_214_59_/_18%)] transition-colors duration-200 group-hover:bg-[var(--brand-green)]" />
-
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                  <div className="shrink-0">
+            <div className={styles.academic} data-reveal>
+              <h3 className={styles.rule}>Formação acadêmica dos fundadores</h3>
+              <ul>
+                {institutions.map(({ name, file, w, h, color, size, ext = 'svg' }, i) => (
+                  <li key={file} style={vars({ '--i': i, '--h': `${size}px`, '--ratio': w / h })}>
                     <Image
-                      src="/team/pedro-ceo.png"
-                      alt="Pedro Cantarutti"
-                      width={88}
-                      height={88}
-                      className="h-[5.5rem] w-[5.5rem] rounded-full object-cover"
+                      src={`/images/institutions/${file}.${ext}`}
+                      alt={name}
+                      width={w}
+                      height={h}
+                      unoptimized
+                      className={styles.mono}
                     />
-                  </div>
+                    {color && (
+                      <Image
+                        src={`/images/institutions/${file}-color.${ext}`}
+                        alt=""
+                        aria-hidden
+                        width={w}
+                        height={h}
+                        unoptimized
+                        className={styles.color}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
 
-                  <div className="min-w-0 space-y-3.5 text-sm md:text-base sm:pr-10">
-                    <div className="space-y-2.5">
-                      <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--color-text)]">
-                        Pedro Cantarutti
-                      </h2>
-                      <p className="inline-flex w-fit items-center rounded-full border border-[color:rgb(81_214_59_/_18%)] bg-[color:rgb(81_214_59_/_8%)] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--brand-green-dark)]">
-                        Co-fundador · CEO
-                      </p>
-                    </div>
-
-                    <ul className="max-w-[34ch] list-disc space-y-1.5 pl-4 leading-6 text-[color:rgb(17_20_24_/_82%)] marker:text-[color:rgb(81_214_59_/_48%)]">
-                      <li>Engenheiro Químico pela UFMG, com pós-graduação em Data Science pela PUC-Rio.</li>
-                      <li>Formação avançada em Machine Learning pelo IMPA, em nível de mestrado.</li>
-                      <li>Experiência em consultoria estratégica, com atuação em projetos para empresas de tecnologia.</li>
-                    </ul>
-                  </div>
-                </div>
-              </article>
-
-              <article className="group relative rounded-[28px] border border-[color:var(--color-border)] bg-white p-7 shadow-[0_16px_40px_rgba(17,20,24,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[color:rgb(81_214_59_/_24%)] hover:shadow-[0_22px_46px_rgba(17,20,24,0.08)] md:p-8">
-                <a
-                  href="https://www.linkedin.com/in/bernardo-byrro/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Abrir o LinkedIn de Bernardo Marques em nova aba"
-                  className="absolute right-5 top-5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:rgb(255_255_254_/_92%)] text-[var(--color-muted)] shadow-[0_8px_20px_rgba(17,20,24,0.05)] transition-colors hover:border-[color:rgb(81_214_59_/_24%)] hover:bg-[color:rgb(81_214_59_/_8%)] hover:text-[var(--brand-green-dark)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[color:var(--focus-ring)]"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-4 w-4"
-                    aria-hidden="true"
-                  >
-                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                    <rect width="4" height="12" x="2" y="9" />
-                    <circle cx="4" cy="4" r="2" />
-                  </svg>
-                  <span className="sr-only">LinkedIn de Bernardo Marques</span>
-                </a>
-
-                <span className="mb-5 block h-1.5 w-10 rounded-full bg-[color:rgb(81_214_59_/_18%)] transition-colors duration-200 group-hover:bg-[var(--brand-green)]" />
-
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                  <div className="shrink-0">
-                    <Image
-                      src="/team/bernardo-cto-site.png"
-                      alt="Bernardo Marques"
-                      width={88}
-                      height={88}
-                      className="h-[5.5rem] w-[5.5rem] rounded-full object-cover"
-                    />
-                  </div>
-
-                  <div className="min-w-0 space-y-3.5 text-sm md:text-base sm:pr-10">
-                    <div className="space-y-2.5">
-                      <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--color-text)]">
-                        Bernardo Marques
-                      </h2>
-                      <p className="inline-flex w-fit items-center rounded-full border border-[color:rgb(81_214_59_/_18%)] bg-[color:rgb(81_214_59_/_8%)] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--brand-green-dark)]">
-                        Co-fundador · CTO
-                      </p>
-                    </div>
-
-                    <ul className="max-w-[34ch] list-disc space-y-1.5 pl-4 leading-6 text-[color:rgb(17_20_24_/_82%)] marker:text-[color:rgb(81_214_59_/_48%)]">
-                      <li>Engenheiro de Produção pela PUC Minas, com pós-graduação em Data Science pelo ITA.</li>
-                      <li>Formação avançada em Machine Learning pelo IMPA, em nível de mestrado.</li>
-                      <li>Experiência no mercado financeiro, com atuação em equities e derivativos.</li>
-                    </ul>
-                  </div>
-                </div>
-              </article>
+        {/* 8. Encerramento */}
+        <section className={styles.closing} aria-labelledby="conversar">
+          <Topography className={styles.closingTopo} lines={16} />
+          <div className={styles.wrap}>
+            <div className={styles.closingInner} data-reveal>
+              <h2 id="conversar">Vamos conversar?</h2>
+              <Link href="/pessoa-fisica/contact" className={styles.button}>
+                Fale com a Django <span aria-hidden="true">↗</span>
+              </Link>
             </div>
           </div>
         </section>
       </main>
-
       <Footer />
-    </div>
+      <Reveal />
+    </>
   );
 }
