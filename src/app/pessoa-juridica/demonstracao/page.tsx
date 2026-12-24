@@ -17,7 +17,6 @@ export const metadata = {
   alternates: { canonical: url },
   openGraph: { title, description, url, locale: 'pt_BR', siteName: 'Django Technologies', type: 'website' },
   twitter: { title, description, card: 'summary_large_image' as const },
-  robots: { index: false },
 };
 
 const BENEFITS = [
