@@ -106,6 +106,15 @@ export const CATEGORIES = [
       { id: 'marcos', label: 'Próximos marcos e verificações' },
     ],
   },
+  {
+    id: 'suporte',
+    title: 'Implantação e suporte',
+    from: 'essential',
+    features: [
+      { id: 'onboarding', label: 'Onboarding' },
+      { id: 'whatsapp', label: 'Atendimento humano por WhatsApp' },
+    ],
+  },
 ] as const satisfies readonly {
   id: string;
   title: string;
@@ -131,6 +140,8 @@ export const PLANS: readonly Plan[] = [
       { label: 'Alocação e análise de ativos', covers: ['alocacao', 'posicoes'] },
       { label: 'Gestão e cálculo de fees', covers: ['fees'] },
       { label: 'Exportação de relatórios', covers: ['exportacao'] },
+      { label: 'Onboarding', covers: ['onboarding'] },
+      { label: 'Atendimento humano por WhatsApp', covers: ['whatsapp'] },
     ],
   },
   {
