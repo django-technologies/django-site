@@ -154,13 +154,14 @@ describe('funcionalidades', () => {
       ['quantitativa', 6, [false, true, true]],
       ['contexto', 3, [false, false, true]],
       ['monitor', 7, [false, false, true]],
+      ['suporte', 2, [true, true, true]],
     ]);
     expect(PLANS.map((p) => p.name)).toEqual(['Essential', 'Professional', 'Intelligence']);
   });
 
   it('cards: textos aprovados', () => {
     expect(PLANS.map((p) => [p.badge, p.cta, p.highlights.length + (p.includesPrevious ? 1 : 0)])).toEqual([
-      [undefined, 'Agendar demonstração', 8],
+      [undefined, 'Agendar demonstração', 10],
       ['Recomendado', 'Agendar demonstração', 8],
       [undefined, 'Agendar demonstração', 8],
     ]);
