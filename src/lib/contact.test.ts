@@ -179,35 +179,40 @@ describe('Django Wealth demo request helpers', () => {
     expect(mail.html).toContain('Beta &amp; Cia');
   });
 
-  it('accepts the plan context from the pricing page and validates it', () => {
-    const ok = parseDemoRequest({ ...demo, plan: 'professional', clients: '50' });
-    expect(ok.ok && ok.value.plan).toBe('professional');
+  it('accepts the configuration from the pricing page and validates it', () => {
+    const ok = parseDemoRequest({ ...demo, modules: ['contexto', 'consolidacao'], clients: '50' });
+    expect(ok.ok && ok.value.modules).toEqual(['consolidacao', 'contexto']);
     expect(ok.ok && ok.value.clients).toBe(50);
-    expect(parseDemoRequest({ ...demo, plan: '', clients: '' }).ok).toBe(true);
-    expect(parseDemoRequest({ ...demo, plan: 'professional' }).ok).toBe(true);
+    expect(parseDemoRequest({ ...demo, modules: '', clients: '' }).ok).toBe(true);
+    expect(parseDemoRequest({ ...demo, modules: ['consolidacao'] }).ok).toBe(true);
     for (const patch of [
-      { plan: 'enterprise' },
-      { plan: 'professional', clients: '-3' },
-      { plan: 'professional', clients: '2.5' },
-      { plan: 'professional', clients: '0' },
-      { plan: 'professional', clients: '9999999' },
+      { modules: ['enterprise'] },
+      { modules: [{ id: 'contexto' }] },
+      { modules: [] },
+      { modules: ['consolidacao'], clients: '-3' },
+      { modules: ['consolidacao'], clients: '2.5' },
+      { modules: ['consolidacao'], clients: '0' },
+      { modules: ['consolidacao'], clients: '9999999' },
       { clients: '50' },
     ])
       expect(parseDemoRequest({ ...demo, ...patch }).ok, JSON.stringify(patch)).toBe(false);
   });
 
-  it('adds the plan context to the e-mail without changing the subject', () => {
+  it('adds the configuration to the e-mail without changing the subject', () => {
     const mail = buildDemoRequestEmail({
       name: 'Ana Souza',
       email: 'a@b.co',
       phone: '(31) 99876-5432',
       company: 'Alfa',
       institution: 'Outra',
-      plan: 'intelligence',
+      modules: ['consolidacao', 'fluxo-de-caixa'],
       clients: 1500,
     });
     expect(mail.subject).toBe('[Django Wealth] Solicitação de demonstração — Alfa');
-    expect(mail.text).toContain('Plano de interesse: Intelligence');
+    const text = mail.text.replace(/\u00a0/g, ' ');
+    expect(text).toContain('Configuração de interesse: Consolidação patrimonial + Fluxo de Caixa');
+    expect(text).toContain('Preço por cliente ativo/mês: R$ 69,80');
+    expect(text).toContain('Investimento mensal estimado: R$ 104.700,00');
     expect(mail.text).toContain('Clientes simulados: 1.500 clientes');
   });
 

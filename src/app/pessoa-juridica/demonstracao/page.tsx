@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Header from '../../../components/header';
 import Footer from '../../../components/footer';
 import logo from '../../../../public/product/django-wealth-logo.png';
-import { getPlan, parseClientsParam } from '@/lib/wealth-plans';
+import { parseClientsParam, parseModulesParam } from '@/lib/wealth-pricing';
 import { DemoRequestForm } from './demo-request-form';
 import styles from './demonstracao.module.css';
 
@@ -55,15 +55,14 @@ function BenefitIcon({ name }: { name: (typeof BENEFITS)[number]['icon'] }) {
   );
 }
 
-/** Contexto vindo da página de planos (?plano=professional&clientes=50). Valores inválidos são ignorados. */
-function planContext(query: Record<string, string | string[] | undefined>) {
-  const plan = getPlan(query.plano);
-  if (!plan) return undefined;
-  return { plan: plan.id, planName: plan.name, clients: parseClientsParam(query.clientes) };
+/** Contexto vindo da página de planos (?modulos=consolidacao,contexto&clientes=50). Valores inválidos são ignorados. */
+function pricingContext(query: Record<string, string | string[] | undefined>) {
+  const modules = parseModulesParam(query.modulos);
+  return modules && { modules, clients: parseClientsParam(query.clientes) };
 }
 
 export default async function DemoRequestPage({ searchParams }: PageProps<'/pessoa-juridica/demonstracao'>) {
-  const context = planContext(await searchParams);
+  const context = pricingContext(await searchParams);
   return (
     <>
       <Header />

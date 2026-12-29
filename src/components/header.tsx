@@ -24,7 +24,7 @@ const plans: MenuItem[] = [
 ];
 
 const planDescriptions: Record<string, string> = {
-  "/pessoa-juridica/planos": "Compare planos e simule a mensalidade.",
+  "/pessoa-juridica/planos": "Monte sua assinatura e simule o valor mensal.",
 };
 
 const demoHref = "/pessoa-juridica/demonstracao";

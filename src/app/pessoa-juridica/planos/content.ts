@@ -1,31 +1,29 @@
 // Perguntas frequentes com o modelo comercial aprovado. Não acrescentar condições
-// contratuais ainda não definidas (fidelidade, cancelamento, período gratuito,
-// reajustes ou descontos).
+// contratuais ainda não definidas (fidelidade, cancelamento, período gratuito ou reajustes).
+// Os valores vêm da configuração de preços, para nunca divergirem do configurador.
+
+import { FULL_QUOTE, formatCents } from '@/lib/wealth-pricing';
 
 export const faq: [string, string][] = [
   [
     'Como funciona a cobrança?',
-    'O escritório escolhe um plano e paga mensalmente de acordo com a quantidade de clientes ativos. O valor da mensalidade é calculado multiplicando o preço do plano pelo número de clientes.',
+    'O valor mensal é calculado multiplicando o preço da configuração escolhida pela quantidade de clientes ativos do escritório.',
   ],
+  ['Existe mensalidade mínima?', 'Não. A cobrança é realizada exclusivamente por cliente ativo.'],
   [
-    'Existe mensalidade mínima?',
-    'Não. Você paga exclusivamente pela quantidade de clientes ativos, sem uma mensalidade fixa adicional.',
-  ],
-  [
-    'Posso contratar planos diferentes para cada cliente?',
-    'Cada escritório contrata um único plano, que define as funcionalidades disponíveis para toda a sua operação.',
-  ],
-  [
-    'As integrações com B3 e Open Finance estão incluídas?',
-    'Sim. Todos os planos incluem as integrações com B3 e Open Finance, conforme a disponibilidade de dados e as autorizações concedidas pelos clientes.',
+    'Posso escolher módulos diferentes para cada cliente?',
+    'A configuração é definida para o escritório e aplicada a todos os seus clientes ativos.',
   ],
   [
     'Existe cobrança adicional por instituição financeira?',
-    'Não. O preço é definido por cliente ativo, independentemente da quantidade de instituições financeiras conectadas.',
+    'Não. As integrações com B3 e Open Finance estão incluídas na consolidação patrimonial.',
   ],
-  ['Existe taxa de implantação?', 'Não cobramos taxa de implantação.'],
   [
-    'Como funciona o Monitor de IA?',
-    'O Monitor acompanha notícias e documentos financeiros, formula hipóteses de investimento e investiga como o mercado reagiu a cada acontecimento. As análises apresentam evidências, riscos e pontos que merecem atenção. A decisão de investimento permanece com o profissional.',
+    'Posso alterar os módulos contratados?',
+    'Sim. A configuração pode ser ajustada conforme as necessidades do escritório.',
+  ],
+  [
+    'Como funciona o desconto do Django Wealth completo?',
+    `Ao contratar a plataforma completa, o valor passa de ${formatCents(FULL_QUOTE.subtotal)} para ${formatCents(FULL_QUOTE.total)} por cliente ativo/mês. O desconto também é aplicado automaticamente quando a combinação selecionada ultrapassa esse valor.`,
   ],
 ];
