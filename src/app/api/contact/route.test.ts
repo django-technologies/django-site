@@ -158,19 +158,23 @@ describe('POST /api/contact — Django Wealth demo request', () => {
     expect(sendMail).not.toHaveBeenCalled();
   });
 
-  it('includes the plan context from the pricing page', async () => {
+  it('includes the configuration from the pricing page', async () => {
     const POST = await loadRoute();
-    const res = await POST(request({ ...demo, plan: 'professional', clients: 50 }));
+    const res = await POST(request({ ...demo, modules: ['consolidacao', 'contexto', 'inteligencia', 'monitor-ia'], clients: 50 }));
     expect(res.status).toBe(200);
     const mail = sendMail.mock.calls[0][0];
     expect(mail.subject).toBe('[Django Wealth] Solicitação de demonstração — Alfa <Capital>');
-    expect(mail.text).toContain('Plano de interesse: Professional');
+    expect(mail.text).toContain('Configuração de interesse: Django Wealth completo');
+    // Fluxo de Caixa não foi enviado, mas o pacote o inclui.
+    expect(mail.text).toContain(
+      'Módulos contratados: Consolidação patrimonial, Fluxo de Caixa, Inteligência, Contexto, Monitor de IA',
+    );
     expect(mail.text).toContain('Clientes simulados: 50 clientes');
   });
 
-  it('rejects a tampered plan context with 400', async () => {
+  it('rejects a tampered configuration with 400', async () => {
     const POST = await loadRoute();
-    const res = await POST(request({ ...demo, plan: 'gold', clients: 50 }));
+    const res = await POST(request({ ...demo, modules: ['gold'], clients: 50 }));
     expect(res.status).toBe(400);
     expect(sendMail).not.toHaveBeenCalled();
   });

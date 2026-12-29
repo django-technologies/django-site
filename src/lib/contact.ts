@@ -1,7 +1,16 @@
 // Contact form: validation, escaping and abuse limits for /api/contact.
 // Pure functions (no I/O) so they can be unit-tested.
 
-import { clientsLabel, getPlan, parseClientsParam, type PlanId } from './wealth-plans'
+import {
+  clientsLabel,
+  configurationLabel,
+  formatCents,
+  monthlyTotal,
+  parseClientsParam,
+  parseModulesParam,
+  quote,
+  type ModuleId,
+} from './wealth-pricing'
 
 export const LIMITS = { name: 120, email: 254, message: 5000, bodyBytes: 16_384 } as const
 
@@ -93,7 +102,7 @@ export type DemoRequestInput = {
   company: string
   institution: (typeof INSTITUTION_TYPES)[number]
   /** Contexto comercial vindo da página de planos (opcional). */
-  plan?: PlanId
+  modules?: ModuleId[]
   clients?: number
 }
 
@@ -163,14 +172,14 @@ export function parseDemoRequest(body: unknown): DemoParseResult {
 
   // Contexto da página de planos: opcional, mas, se enviado, precisa ser válido.
   const absent = (v: unknown) => v === undefined || v === null || v === ''
-  if (!absent(b.plan)) {
-    const plan = getPlan(b.plan)
-    if (!plan) return { ok: false, reason: 'invalid' }
-    value.plan = plan.id
+  if (!absent(b.modules)) {
+    const modules = parseModulesParam(b.modules)
+    if (!modules) return { ok: false, reason: 'invalid' }
+    value.modules = modules
   }
   if (!absent(b.clients)) {
     const clients = parseClientsParam(b.clients)
-    if (clients === undefined || !value.plan) return { ok: false, reason: 'invalid' }
+    if (clients === undefined || !value.modules) return { ok: false, reason: 'invalid' }
     value.clients = clients
   }
   return { ok: true, value }
@@ -185,9 +194,21 @@ export function buildDemoRequestEmail(input: DemoRequestInput) {
     ['Empresa', input.company],
     ['Tipo de instituição', input.institution],
   ]
-  const plan = getPlan(input.plan)
-  if (plan) rows.push(['Plano de interesse', plan.name])
-  if (plan && input.clients) rows.push(['Clientes simulados', clientsLabel(input.clients)])
+  if (input.modules) {
+    // Preço recalculado no servidor: o formulário envia apenas os módulos, nunca valores.
+    const { contracted, total } = quote(input.modules)
+    rows.push(
+      ['Configuração de interesse', configurationLabel(input.modules)],
+      ['Módulos contratados', contracted.map((m) => m.name).join(', ')],
+      ['Preço por cliente ativo/mês', formatCents(total)],
+    )
+    if (input.clients) {
+      rows.push(
+        ['Clientes simulados', clientsLabel(input.clients)],
+        ['Investimento mensal estimado', formatCents(monthlyTotal(total, input.clients))],
+      )
+    }
+  }
   const text = [
     'Nova solicitação de demonstração do Django Wealth enviada pelo site.',
     '',

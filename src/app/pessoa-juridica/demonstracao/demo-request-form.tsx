@@ -11,7 +11,7 @@ import {
   isValidBrazilianPhone,
   isValidEmail,
 } from '@/lib/contact';
-import { clientsLabel, type PlanId } from '@/lib/wealth-plans';
+import { clientsLabel, configurationLabel, type ModuleId } from '@/lib/wealth-pricing';
 import styles from './demonstracao.module.css';
 
 type Field = 'name' | 'email' | 'phone' | 'company' | 'institution';
@@ -51,9 +51,9 @@ function failure(status: number): string {
   return 'Não foi possível enviar sua solicitação agora.';
 }
 
-export type PlanContext = { plan: PlanId; planName: string; clients?: number };
+export type PricingContext = { modules: ModuleId[]; clients?: number };
 
-export function DemoRequestForm({ context }: { context?: PlanContext }) {
+export function DemoRequestForm({ context }: { context?: PricingContext }) {
   const id = useId();
   const [values, setValues] = useState<Values>(EMPTY);
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
@@ -95,7 +95,7 @@ export function DemoRequestForm({ context }: { context?: PlanContext }) {
         body: JSON.stringify({
           kind: DEMO_KIND,
           ...Object.fromEntries(ORDER.map((f) => [f, values[f].trim()])),
-          ...(context && { plan: context.plan, clients: context.clients }),
+          ...(context && { modules: context.modules, clients: context.clients }),
           website: typeof trap === 'string' ? trap : '',
         }),
       });
@@ -166,7 +166,7 @@ export function DemoRequestForm({ context }: { context?: PlanContext }) {
       <h2 id={`${id}-title`}>Agende sua demonstração</h2>
       {context && (
         <p className={styles.interest}>
-          Interesse no plano {context.planName}
+          {configurationLabel(context.modules)}
           {context.clients !== undefined && <span> · {clientsLabel(context.clients)}</span>}
         </p>
       )}

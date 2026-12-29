@@ -1158,7 +1158,7 @@
   }
 }
 
-/* Âncora da demonstração (link "Explorar plataforma" da página de planos): ao chegar de outra página
+/* Âncora da demonstração (links vindos de outras páginas): ao chegar de outra página
    o cabeçalho ainda não foi medido, então o recuo usa a altura conhecida dele (+ borda). */
 #plataforma {
   scroll-margin-top: 65px;
